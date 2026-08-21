@@ -1,0 +1,117 @@
+package com.grochevski.securetx.service;
+
+import com.grochevski.securetx.domain.*;
+import com.grochevski.securetx.dto.TransferDtos.*;
+import com.grochevski.securetx.repository.AccountRepository;
+import com.grochevski.securetx.repository.TransferRepository;
+import com.grochevski.securetx.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class TransferService {
+
+    private final AccountRepository accountRepo;
+    private final TransferRepository transferRepo;
+    private final UserRepository userRepo;
+    private final AuditService auditService;
+    private final MfaService mfaService;
+
+    @Value("${app.mfa.threshold-cents}")
+    private long mfaThresholdCents;
+
+    @Transactional
+    public TransferResponse initiate(Long userId, TransferRequest req, String ip) {
+        Account from = accountRepo.findByUserId(userId)
+                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+        Account to = accountRepo.findByPixKey(req.toPixKey())
+                .orElseThrow(() -> new IllegalArgumentException("Destination PIX key not found"));
+
+        if (from.getId().equals(to.getId())) {
+            throw new IllegalArgumentException("Cannot transfer to yourself");
+        }
+        if (from.getBalance().compareTo(req.amount()) < 0) {
+            throw new IllegalArgumentException("Insufficient balance");
+        }
+
+        long amountCents = req.amount().multiply(new BigDecimal("100")).longValue();
+        boolean needsMfa = amountCents >= mfaThresholdCents;
+
+        if (needsMfa) {
+            String challengeId = UUID.randomUUID().toString();
+            Transfer transfer = Transfer.builder()
+                    .fromAccount(from)
+                    .toAccount(to)
+                    .amount(req.amount())
+                    .status(Transfer.TransferStatus.PENDING_MFA)
+                    .challengeId(challengeId)
+                    .build();
+            transferRepo.save(transfer);
+            auditService.log(userId, "TRANSFER_PENDING_MFA", "transfer", challengeId, ip);
+            return new TransferResponse(transfer.getId(), "PENDING_MFA", challengeId, req.amount());
+        }
+
+        return executeTransfer(from, to, req.amount(), userId, ip);
+    }
+
+    @Transactional
+    public TransferResponse confirmMfa(Long userId, ConfirmMfaRequest req, String ip) {
+        Transfer transfer = transferRepo.findByChallengeId(req.challengeId())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid challenge"));
+
+        if (!transfer.getFromAccount().getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("Forbidden"); // IDOR protection
+        }
+        if (transfer.getStatus() != Transfer.TransferStatus.PENDING_MFA) {
+            throw new IllegalArgumentException("Transfer not pending MFA");
+        }
+
+        User user = userRepo.findById(userId).orElseThrow();
+        if (!mfaService.verify(user.getMfaSecret(), req.code())) {
+            auditService.log(userId, "MFA_FAILED", "transfer", req.challengeId(), ip);
+            throw new IllegalArgumentException("Invalid MFA code");
+        }
+
+        return executeTransfer(
+                transfer.getFromAccount(),
+                transfer.getToAccount(),
+                transfer.getAmount(),
+                userId, ip, transfer);
+    }
+
+    private TransferResponse executeTransfer(Account from, Account to, BigDecimal amount,
+                                             Long userId, String ip) {
+        return executeTransfer(from, to, amount, userId, ip, null);
+    }
+
+    private TransferResponse executeTransfer(Account from, Account to, BigDecimal amount,
+                                             Long userId, String ip, Transfer existing) {
+        from.setBalance(from.getBalance().subtract(amount));
+        to.setBalance(to.getBalance().add(amount));
+        accountRepo.save(from);
+        accountRepo.save(to);
+
+        Transfer transfer = existing != null ? existing : Transfer.builder()
+                .fromAccount(from)
+                .toAccount(to)
+                .amount(amount)
+                .build();
+        transfer.setStatus(Transfer.TransferStatus.COMPLETED);
+        transfer.setChallengeId(null);
+        transferRepo.save(transfer);
+
+        auditService.log(userId, "TRANSFER_COMPLETED", "transfer",
+                transfer.getId().toString(), ip);
+        return new TransferResponse(transfer.getId(), "COMPLETED", null, amount);
+    }
+
+    public List<Transfer> listMyTransfers(Long userId) {
+        return transferRepo.findByUserId(userId); // ownership enforced in query
+    }
+}

@@ -1,0 +1,5 @@
+/data/data/com.termux/files/home/downloads/secure-transaction-api/src/test/java/com/grochevski/securetx/AuthIntegrationTest.java
+/data/data/com.termux/files/home/downloads/secure-transaction-api/src/test/java/com/grochevski/securetx/TransferSecurityTest.java
+/data/data/com.termux/files/home/downloads/secure-transaction-api/src/test/java/com/grochevski/securetx/ValidationTest.java
+/data/data/com.termux/files/home/downloads/secure-transaction-api/src/test/java/com/grochevski/securetx/security/JwtServiceTest.java
+/data/data/com.termux/files/home/downloads/secure-transaction-api/src/test/java/com/grochevski/securetx/service/MfaServiceTest.java

@@ -1,0 +1,5 @@
+com/grochevski/securetx/AuthIntegrationTest.class
+com/grochevski/securetx/ValidationTest.class
+com/grochevski/securetx/security/JwtServiceTest.class
+com/grochevski/securetx/service/MfaServiceTest.class
+com/grochevski/securetx/TransferSecurityTest.class
