@@ -1,0 +1,10 @@
+<FindBugsFilter>
+    <Match>
+        <Class name="~com\.grochevski\.securetx\.domain\..*"/>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+    </Match>
+    <Match>
+        <Class name="com.grochevski.securetx.security.JwtService"/>
+        <Bug pattern="CT_CONSTRUCTOR_THROW"/>
+    </Match>
+</FindBugsFilter>
