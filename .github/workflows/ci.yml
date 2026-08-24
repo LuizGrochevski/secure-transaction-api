@@ -22,11 +22,40 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Cache SpotBugs/Checkstyle plugins
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2-
+
+      - name: Checkstyle
+        run: mvn -B checkstyle:check
+
       - name: Build with Maven
         run: mvn -B clean compile
 
       - name: Run tests
         run: mvn -B test
+
+      - name: SpotBugs
+        run: mvn -B spotbugs:check
+
+      - name: Publish test report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: JUnit Tests
+          path: 'target/surefire-reports/*.xml'
+          reporter: java-junit
+
+      - name: Upload test report artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
 
       - name: Package
         run: mvn -B package -DskipTests
