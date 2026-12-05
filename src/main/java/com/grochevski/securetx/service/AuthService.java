@@ -3,6 +3,8 @@ package com.grochevski.securetx.service;
 import com.grochevski.securetx.domain.Account;
 import com.grochevski.securetx.domain.User;
 import com.grochevski.securetx.dto.AuthDtos.*;
+import com.grochevski.securetx.exception.ConflictException;
+import com.grochevski.securetx.exception.UnauthorizedException;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.UserRepository;
 import com.grochevski.securetx.security.JwtService;
@@ -17,6 +19,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AuthService {
 
+    private static final String INVALID_CREDENTIALS = "E-mail ou senha inválidos";
+
     private final UserRepository userRepo;
     private final AccountRepository accountRepo;
     private final PasswordEncoder encoder;
@@ -26,7 +30,7 @@ public class AuthService {
     @Transactional
     public TokenResponse register(RegisterRequest req, String ip) {
         if (userRepo.existsByEmail(req.email())) {
-            throw new IllegalArgumentException("Email already registered");
+            throw new ConflictException("E-mail já cadastrado");
         }
         User user = User.builder()
                 .email(req.email())
@@ -47,10 +51,10 @@ public class AuthService {
 
     public TokenResponse login(LoginRequest req, String ip) {
         User user = userRepo.findByEmail(req.email())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
+                .orElseThrow(() -> new UnauthorizedException(INVALID_CREDENTIALS));
         if (!encoder.matches(req.password(), user.getPasswordHash())) {
             auditService.log(null, "LOGIN_FAILED", "user", req.email(), ip);
-            throw new IllegalArgumentException("Invalid credentials");
+            throw new UnauthorizedException(INVALID_CREDENTIALS);
         }
         auditService.log(user.getId(), "LOGIN", "user", req.email(), ip);
         return tokens(user);

@@ -3,6 +3,7 @@ package com.grochevski.securetx.service;
 import com.grochevski.securetx.domain.User;
 import com.grochevski.securetx.dto.MfaDtos.MfaSetupResponse;
 import com.grochevski.securetx.exception.ConflictException;
+import com.grochevski.securetx.exception.NotFoundException;
 import com.grochevski.securetx.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class MfaEnrollmentService {
     @Transactional
     public MfaSetupResponse setup(Long userId, String ip) {
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
         if (user.isMfaEnabled()) {
             throw new ConflictException("O MFA já está ativado para esta conta");
         }
@@ -37,7 +38,7 @@ public class MfaEnrollmentService {
     @Transactional
     public void enable(Long userId, String code, String ip) {
         User user = userRepo.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+                .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
         if (user.isMfaEnabled()) {
             throw new ConflictException("O MFA já está ativado para esta conta");
         }

@@ -3,6 +3,8 @@ package com.grochevski.securetx.service;
 import com.grochevski.securetx.domain.*;
 import com.grochevski.securetx.dto.TransferDtos.*;
 import com.grochevski.securetx.exception.ConflictException;
+import com.grochevski.securetx.exception.ForbiddenException;
+import com.grochevski.securetx.exception.NotFoundException;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.TransferRepository;
 import com.grochevski.securetx.repository.UserRepository;
@@ -30,15 +32,15 @@ public class TransferService {
     @Transactional
     public TransferResponse initiate(Long userId, TransferRequest req, String ip) {
         Account from = accountRepo.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Account not found"));
+                .orElseThrow(() -> new NotFoundException("Conta de origem não encontrada"));
         Account to = accountRepo.findByPixKey(req.toPixKey())
-                .orElseThrow(() -> new IllegalArgumentException("Destination PIX key not found"));
+                .orElseThrow(() -> new NotFoundException("Chave PIX de destino não encontrada"));
 
         if (from.getId().equals(to.getId())) {
-            throw new IllegalArgumentException("Cannot transfer to yourself");
+            throw new IllegalArgumentException("Não é possível transferir para a própria conta");
         }
         if (from.getBalance().compareTo(req.amount()) < 0) {
-            throw new IllegalArgumentException("Insufficient balance");
+            throw new IllegalArgumentException("Saldo insuficiente");
         }
 
         long amountCents = req.amount().multiply(new BigDecimal("100")).longValue();
@@ -69,26 +71,27 @@ public class TransferService {
     @Transactional
     public TransferResponse confirmMfa(Long userId, ConfirmMfaRequest req, String ip) {
         Transfer transfer = transferRepo.findByChallengeId(req.challengeId())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid challenge"));
+                .orElseThrow(() -> new NotFoundException("Desafio MFA não encontrado"));
 
         if (!transfer.getFromAccount().getUser().getId().equals(userId)) {
-            throw new IllegalArgumentException("Forbidden"); // IDOR protection
+            throw new ForbiddenException("Esta transferência não pertence ao usuário autenticado"); // IDOR
         }
         if (transfer.getStatus() != Transfer.TransferStatus.PENDING_MFA) {
-            throw new IllegalArgumentException("Transfer not pending MFA");
+            throw new ConflictException("Esta transferência não está aguardando confirmação MFA");
         }
 
-        User user = userRepo.findById(userId).orElseThrow();
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
         if (!mfaService.verify(user.getMfaSecret(), req.code())) {
             auditService.log(userId, "MFA_FAILED", "transfer", req.challengeId(), ip);
-            throw new IllegalArgumentException("Invalid MFA code");
+            throw new IllegalArgumentException("Código MFA inválido");
         }
         // O saldo pode ter mudado entre o pedido e a confirmação
         if (transfer.getFromAccount().getBalance().compareTo(transfer.getAmount()) < 0) {
             transfer.setStatus(Transfer.TransferStatus.FAILED);
             transfer.setChallengeId(null);
             transferRepo.save(transfer);
-            throw new IllegalArgumentException("Insufficient balance");
+            throw new IllegalArgumentException("Saldo insuficiente");
         }
 
         return executeTransfer(

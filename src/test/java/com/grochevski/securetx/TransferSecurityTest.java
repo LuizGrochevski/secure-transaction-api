@@ -178,6 +178,6 @@ class TransferSecurityTest {
                         .header("Authorization", "Bearer " + tokenUserB)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(confirm)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isForbidden());
     }
 }

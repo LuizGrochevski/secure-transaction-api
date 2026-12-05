@@ -2,6 +2,7 @@ package com.grochevski.securetx.service;
 
 import com.grochevski.securetx.domain.Account;
 import com.grochevski.securetx.dto.AccountDtos.AccountResponse;
+import com.grochevski.securetx.exception.NotFoundException;
 import com.grochevski.securetx.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +18,7 @@ public class AccountService {
     @Transactional(readOnly = true)
     public AccountResponse getMyAccount(Long userId) {
         Account account = accountRepo.findByUserId(userId)
-                .orElseThrow(() -> new IllegalArgumentException("Conta não encontrada"));
+                .orElseThrow(() -> new NotFoundException("Conta não encontrada"));
         return new AccountResponse(
                 account.getUser().getEmail(), account.getPixKey(), account.getBalance());
     }

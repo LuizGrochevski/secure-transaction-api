@@ -5,13 +5,14 @@ import jakarta.validation.constraints.*;
 public class AuthDtos {
 
     public record RegisterRequest(
-            @NotBlank @Email String email,
-            @NotBlank @Size(min = 12) String password
+            @NotBlank(message = "é obrigatório") @Email(message = "deve ser um e-mail válido") String email,
+            @NotBlank(message = "é obrigatória")
+            @Size(min = 12, max = 128, message = "deve ter entre 12 e 128 caracteres") String password
     ) {}
 
     public record LoginRequest(
-            @NotBlank @Email String email,
-            @NotBlank String password
+            @NotBlank(message = "é obrigatório") @Email(message = "deve ser um e-mail válido") String email,
+            @NotBlank(message = "é obrigatória") String password
     ) {}
 
     public record TokenResponse(String accessToken, String refreshToken) {}

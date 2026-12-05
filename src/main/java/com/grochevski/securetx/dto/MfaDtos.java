@@ -8,7 +8,8 @@ public class MfaDtos {
     public record MfaSetupResponse(String secret, String otpauthUri) {}
 
     public record MfaEnableRequest(
-            @NotBlank @Pattern(regexp = "\\d{6}", message = "deve ter 6 dígitos") String code
+            @NotBlank(message = "é obrigatório")
+            @Pattern(regexp = "\\d{6}", message = "deve ter 6 dígitos") String code
     ) {}
 
     public record MfaStatusResponse(boolean mfaEnabled) {}

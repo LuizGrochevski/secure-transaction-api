@@ -7,8 +7,11 @@ import java.time.Instant;
 public class TransferDtos {
 
     public record TransferRequest(
-            @NotBlank String toPixKey,
-            @NotNull @DecimalMin("0.01") BigDecimal amount
+            @NotBlank(message = "é obrigatória") String toPixKey,
+            @NotNull(message = "é obrigatório")
+            @DecimalMin(value = "0.01", message = "deve ser maior que zero")
+            @Digits(integer = 15, fraction = 2, message = "deve ter no máximo 2 casas decimais")
+            BigDecimal amount
     ) {}
 
     public record TransferResponse(
@@ -19,8 +22,9 @@ public class TransferDtos {
     ) {}
 
     public record ConfirmMfaRequest(
-            @NotBlank String challengeId,
-            @NotBlank @Size(min = 6, max = 6) String code
+            @NotBlank(message = "é obrigatório") String challengeId,
+            @NotBlank(message = "é obrigatório")
+            @Pattern(regexp = "\\d{6}", message = "deve ter 6 dígitos") String code
     ) {}
 
     /** Item do extrato: nunca expõe entidades nem dados da outra parte além da chave PIX. */
