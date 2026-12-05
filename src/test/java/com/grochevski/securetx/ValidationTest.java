@@ -11,8 +11,10 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -33,20 +35,30 @@ class ValidationTest {
 
     @Test
     void zeroAmountTransferRejected() throws Exception {
-        // precisa de token, mas validação acontece antes
-        var req = new TransferRequest("abc123", new BigDecimal("0.00"));
-        mvc.perform(post("/transfers")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(mapper.writeValueAsString(req)))
-                .andExpect(status().is4xxClientError());
+        assertAmountRejected("0.00");
     }
 
     @Test
     void negativeAmountRejected() throws Exception {
-        var req = new TransferRequest("abc123", new BigDecimal("-10.00"));
+        assertAmountRejected("-10.00");
+    }
+
+    /** Com token válido, para que a requisição chegue à validação e não pare no 401. */
+    private void assertAmountRejected(String amount) throws Exception {
+        var register = new RegisterRequest("valor-" + UUID.randomUUID() + "@test.com", "SenhaForte123!");
+        String body = mvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(register)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = mapper.readTree(body).get("accessToken").asText();
+
+        var req = new TransferRequest("abc123", new BigDecimal(amount));
         mvc.perform(post("/transfers")
+                        .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(req)))
-                .andExpect(status().is4xxClientError());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("amount: deve ser maior que zero"));
     }
 }
