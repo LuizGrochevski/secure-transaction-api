@@ -29,7 +29,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         String token = header.substring(7);
-        if (jwtService.isValid(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (jwtService.isAccessToken(token) && SecurityContextHolder.getContext().getAuthentication() == null) {
             Long userId = jwtService.extractUserId(token);
             String email = jwtService.extractEmail(token);
             var auth = new UsernamePasswordAuthenticationToken(

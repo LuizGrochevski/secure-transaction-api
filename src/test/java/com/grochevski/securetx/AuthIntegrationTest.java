@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -87,5 +88,22 @@ class AuthIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(req)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void refreshTokenIsRejectedAsAccessToken() throws Exception {
+        var req = new RegisterRequest("refresh@example.com", "SenhaForte123!");
+        String body = mvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(mapper.writeValueAsString(req)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String access = mapper.readTree(body).get("accessToken").asText();
+        String refresh = mapper.readTree(body).get("refreshToken").asText();
+
+        mvc.perform(get("/accounts/me").header("Authorization", "Bearer " + access))
+                .andExpect(status().isOk());
+        mvc.perform(get("/accounts/me").header("Authorization", "Bearer " + refresh))
+                .andExpect(status().isUnauthorized());
     }
 }

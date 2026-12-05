@@ -11,6 +11,10 @@ import java.util.Date;
 @Service
 public class JwtService {
 
+    private static final String TYPE_CLAIM = "type";
+    private static final String ACCESS = "access";
+    private static final String REFRESH = "refresh";
+
     private final SecretKey key;
     private final long accessExpiration;
     private final long refreshExpiration;
@@ -28,17 +32,18 @@ public class JwtService {
     }
 
     public String generateAccessToken(Long userId, String email) {
-        return buildToken(userId, email, accessExpiration);
+        return buildToken(userId, email, ACCESS, accessExpiration);
     }
 
     public String generateRefreshToken(Long userId, String email) {
-        return buildToken(userId, email, refreshExpiration);
+        return buildToken(userId, email, REFRESH, refreshExpiration);
     }
 
-    private String buildToken(Long userId, String email, long expiration) {
+    private String buildToken(Long userId, String email, String type, long expiration) {
         return Jwts.builder()
                 .subject(email)
                 .claim("uid", userId)
+                .claim(TYPE_CLAIM, type)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(key)
@@ -57,6 +62,15 @@ public class JwtService {
         try {
             parse(token);
             return true;
+        } catch (JwtException | IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    /** Só o token de acesso autentica requisições; o de renovação é recusado. */
+    public boolean isAccessToken(String token) {
+        try {
+            return ACCESS.equals(parse(token).get(TYPE_CLAIM, String.class));
         } catch (JwtException | IllegalArgumentException e) {
             return false;
         }

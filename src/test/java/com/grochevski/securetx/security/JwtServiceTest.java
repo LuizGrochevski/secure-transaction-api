@@ -38,4 +38,10 @@ class JwtServiceTest {
         String token = jwtService.generateAccessToken(1L, "user@test.com");
         assertFalse(other.isValid(token));
     }
+
+    @Test
+    void onlyAccessTokenIsRecognizedAsAccess() {
+        assertTrue(jwtService.isAccessToken(jwtService.generateAccessToken(1L, "user@test.com")));
+        assertFalse(jwtService.isAccessToken(jwtService.generateRefreshToken(1L, "user@test.com")));
+    }
 }
