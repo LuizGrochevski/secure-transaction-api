@@ -4,6 +4,7 @@ import com.grochevski.securetx.domain.*;
 import com.grochevski.securetx.dto.TransferDtos.*;
 import com.grochevski.securetx.exception.ConflictException;
 import com.grochevski.securetx.exception.ForbiddenException;
+import com.grochevski.securetx.exception.InsufficientBalanceException;
 import com.grochevski.securetx.exception.NotFoundException;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.TransferRepository;
@@ -68,7 +69,7 @@ public class TransferService {
         return executeTransfer(from, to, req.amount(), userId, ip);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InsufficientBalanceException.class)
     public TransferResponse confirmMfa(Long userId, ConfirmMfaRequest req, String ip) {
         Transfer transfer = transferRepo.findByChallengeId(req.challengeId())
                 .orElseThrow(() -> new NotFoundException("Desafio MFA não encontrado"));
@@ -91,7 +92,9 @@ public class TransferService {
             transfer.setStatus(Transfer.TransferStatus.FAILED);
             transfer.setChallengeId(null);
             transferRepo.save(transfer);
-            throw new IllegalArgumentException("Saldo insuficiente");
+            auditService.log(userId, "TRANSFER_FAILED", "transfer",
+                    transfer.getId().toString(), ip);
+            throw new InsufficientBalanceException();
         }
 
         return executeTransfer(

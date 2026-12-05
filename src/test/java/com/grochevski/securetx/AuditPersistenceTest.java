@@ -2,12 +2,14 @@ package com.grochevski.securetx;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.grochevski.securetx.domain.Transfer;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import com.grochevski.securetx.dto.MfaDtos.MfaEnableRequest;
 import com.grochevski.securetx.dto.TransferDtos.ConfirmMfaRequest;
 import com.grochevski.securetx.dto.TransferDtos.TransferRequest;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.AuditLogRepository;
+import com.grochevski.securetx.repository.TransferRepository;
 import com.grochevski.securetx.repository.UserRepository;
 import dev.samstevens.totp.code.DefaultCodeGenerator;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,8 +25,11 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
@@ -40,6 +45,7 @@ class AuditPersistenceTest {
     @Autowired UserRepository userRepo;
     @Autowired AccountRepository accountRepo;
     @Autowired AuditLogRepository auditRepo;
+    @Autowired TransferRepository transferRepo;
 
     private String token;
     private Long userId;
@@ -87,6 +93,33 @@ class AuditPersistenceTest {
                 .andExpect(status().isBadRequest());
 
         assertAudited("MFA_FAILED");
+    }
+
+    @Test
+    void confirmationWithoutBalanceMarksTransferAsFailedAndAudits() throws Exception {
+        String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
+        postJson("/mfa/enable", new MfaEnableRequest(totp(secret))).andExpect(status().isOk());
+        JsonNode pending = json(postJson("/transfers",
+                new TransferRequest(pixKeyDestino, new BigDecimal("600.00")))
+                .andExpect(status().isAccepted()));
+        // Gasta parte do saldo entre o pedido e a confirmação
+        postJson("/transfers", new TransferRequest(pixKeyDestino, new BigDecimal("450.00")))
+                .andExpect(status().isOk());
+        ConfirmMfaRequest confirm =
+                new ConfirmMfaRequest(pending.get("challengeId").asText(), totp(secret));
+
+        postJson("/transfers/confirm-mfa", confirm)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Saldo insuficiente"));
+
+        Transfer transfer = transferRepo.findById(pending.get("id").asLong()).orElseThrow();
+        assertEquals(Transfer.TransferStatus.FAILED, transfer.getStatus());
+        assertNull(transfer.getChallengeId());
+        assertEquals(0, new BigDecimal("550.00")
+                .compareTo(accountRepo.findByUserId(userId).orElseThrow().getBalance()));
+        assertAudited("TRANSFER_FAILED");
+        // O desafio foi encerrado: não pode ser reutilizado
+        postJson("/transfers/confirm-mfa", confirm).andExpect(status().isNotFound());
     }
 
     private void assertAudited(String action) {
