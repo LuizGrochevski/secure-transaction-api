@@ -40,6 +40,7 @@ class AccountControllerTest {
                 .andExpect(jsonPath("$.email").value(email))
                 .andExpect(jsonPath("$.pixKey").isNotEmpty())
                 .andExpect(jsonPath("$.balance").value(1000.00))
+                .andExpect(jsonPath("$.mfaEnabled").value(false))
                 .andExpect(jsonPath("$.id").doesNotExist());
     }
 

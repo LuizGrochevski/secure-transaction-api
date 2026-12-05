@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar — SecureTx</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="centro">
+    <section class="cartao cartao-estreito">
+      <h1>SecureTx</h1>
+      <p class="subtitulo">Transferências PIX com autenticação em dois fatores.</p>
+
+      <div id="mensagem" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <form id="form-login" novalidate>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+        </div>
+        <button id="btn-entrar" class="btn btn-bloco" type="submit">Entrar</button>
+      </form>
+
+      <p class="rodape-form">Ainda não tem conta? <a href="cadastro.html">Cadastre-se</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

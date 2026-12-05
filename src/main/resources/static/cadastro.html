@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro — SecureTx</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="centro">
+    <section class="cartao cartao-estreito">
+      <h1>Criar conta</h1>
+      <p class="subtitulo">A conta nova começa com saldo de demonstração de R$ 1.000,00.</p>
+
+      <div id="mensagem" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <form id="form-cadastro" novalidate>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="campo">
+          <label for="senha">Senha</label>
+          <input id="senha" name="senha" type="password" autocomplete="new-password" minlength="12" required
+                 aria-describedby="dica-senha">
+          <span id="dica-senha" class="dica">Mínimo de 12 caracteres.</span>
+        </div>
+        <div class="campo">
+          <label for="confirmacao">Confirme a senha</label>
+          <input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" required>
+        </div>
+        <button id="btn-cadastrar" class="btn btn-bloco" type="submit">Cadastrar</button>
+      </form>
+
+      <p class="rodape-form">Já tem conta? <a href="index.html">Entrar</a></p>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/cadastro.js"></script>
+</body>
+</html>

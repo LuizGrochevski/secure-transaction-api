@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ativar MFA — SecureTx</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="painel.html">SecureTx</a>
+    <div class="topo-usuario">
+      <a href="painel.html">Voltar ao painel</a>
+      <button id="btn-sair" class="btn btn-secundario btn-pequeno" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <section class="cartao cartao-estreito" style="justify-self:center">
+      <h1>Autenticação em dois fatores</h1>
+      <p class="subtitulo">Obrigatória para transferências a partir de R$ 500,00.</p>
+
+      <div id="mensagem" class="alert" role="alert" aria-live="polite" hidden></div>
+
+      <div id="etapa-gerar">
+        <ol class="passos">
+          <li>Instale um app autenticador (Google Authenticator, Microsoft Authenticator, Authy...).</li>
+          <li>Clique em <strong>Gerar QR Code</strong> e escaneie com o app.</li>
+          <li>Digite o código de 6 dígitos que aparecer no app.</li>
+        </ol>
+        <button id="btn-gerar" class="btn btn-bloco" type="button">Gerar QR Code</button>
+      </div>
+
+      <div id="etapa-ativar" hidden>
+        <div class="qr"><img id="qr" alt="QR Code para cadastrar a conta no app autenticador"></div>
+        <p class="dica">Não consegue escanear? Digite esta chave no app:</p>
+        <p id="segredo" class="segredo"></p>
+
+        <form id="form-ativar" novalidate>
+          <div class="campo">
+            <label for="codigo">Código do app</label>
+            <input id="codigo" name="codigo" class="codigo-otp" type="text" inputmode="numeric"
+                   autocomplete="one-time-code" pattern="\d{6}" maxlength="6" required>
+          </div>
+          <button id="btn-ativar" class="btn btn-bloco" type="submit">Ativar MFA</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/vendor/qrcode-generator-1.4.4.js"></script>
+  <script src="js/mfa.js"></script>
+</body>
+</html>

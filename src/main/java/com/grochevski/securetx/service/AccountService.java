@@ -20,6 +20,9 @@ public class AccountService {
         Account account = accountRepo.findByUserId(userId)
                 .orElseThrow(() -> new NotFoundException("Conta não encontrada"));
         return new AccountResponse(
-                account.getUser().getEmail(), account.getPixKey(), account.getBalance());
+                account.getUser().getEmail(),
+                account.getPixKey(),
+                account.getBalance(),
+                account.getUser().isMfaEnabled());
     }
 }
