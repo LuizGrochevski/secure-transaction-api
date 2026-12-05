@@ -16,6 +16,19 @@ Complementa o **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicl
 
 ---
 
+## 🎓 Projeto Integrador II
+
+| Pasta | Conteúdo |
+|---|---|
+| [docs/situacao-1](docs/situacao-1) | Planejamento: [escopo](docs/situacao-1/escopo.md), [casos de uso](docs/situacao-1/casos-de-uso.md), [diagramas UML](docs/situacao-1/diagramas), [telas (IHC)](docs/situacao-1/ihc-telas.md), modelos de dados, [schema.sql](docs/situacao-1/schema.sql) e [dicionário de dados](docs/situacao-1/dicionario-de-dados.md) |
+| [docs/situacao-2](docs/situacao-2) | Desenvolvimento: [arquitetura MVC](docs/situacao-2/arquitetura-mvc.md), [manual de uso](docs/situacao-2/manual-de-uso.md), [como rodar](docs/situacao-2/como-rodar.md), [testes automatizados e limitações conhecidas](docs/situacao-2/testes-automatizados.md) |
+| [docs/situacao-3](docs/situacao-3) | Validação: [plano de testes](docs/situacao-3/plano-de-testes.md), [formulário dos testadores](docs/situacao-3/formulario-testadores.md), [avaliações](docs/situacao-3/avaliacoes), [correções](docs/situacao-3/correcoes-aplicadas.md), [vídeo](docs/situacao-3/video.md) |
+
+- **Aplicação publicada:** _link a adicionar_
+- **Vídeo de demonstração (até 5 min):** _link a adicionar_
+
+---
+
 ## ⚡ Início rápido
 
 ```bash
@@ -37,7 +50,7 @@ mvn spring-boot:run   # API em http://localhost:8080
 - 📲 Fluxo de cadastro do MFA: `/mfa/setup` devolve o secret TOTP + URI `otpauth://`, `/mfa/enable` ativa após um código válido
 - ⚠️ Respostas de erro padronizadas em JSON (`{ status, message, timestamp }`), sem vazar stack trace
 - 🖥️ Front-end em HTML/CSS/JavaScript puro servido pela própria API: cadastro, login, ativação do MFA com QR code, saldo, transferências e extrato
-- 🧪 **40 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
+- 🧪 **51 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
 - 🗄️ H2 em memória (dev) / PostgreSQL em produção (perfil `prod`, todos os segredos via variáveis de ambiente)
 - 🐳 Dockerfile multi-stage rodando com usuário sem privilégios
 
@@ -218,18 +231,18 @@ mvn test
 ```
 
 ```
-AuthIntegrationTest     5 testes  — register, login, validação de senha/email
-TransferSecurityTest    8 testes  — MFA 202, IDOR, extrato, saldo, self-transfer, sem token
-MfaIntegrationTest      4 testes  — setup/enable, código errado, transferência grande sem MFA, setup repetido
-ErrorHandlingTest       7 testes  — validação, JSON malformado, sem token, senha errada, chave PIX inexistente, email duplicado, casas decimais
-AccountControllerTest   2 testes  — própria conta, sem token
-ValidationTest          3 testes  — email inválido, amount zero/negativo
-JwtServiceTest          3 testes  — generate, validate, secret diferente
-MfaServiceTest          3 testes  — secret, verify null, código errado
-ProdProfileConfigTest   2 testes  — segredos vindos do ambiente, sem valor padrão
-StaticFrontendTest      3 testes  — página de login servida, interface em português, API continua exigindo token
+AuthIntegrationTest      5 testes  — register, login, validação de senha
+AccountControllerTest    2 testes  — dados da própria conta, sem token
+MfaIntegrationTest       4 testes  — setup/enable do MFA, 409 sem MFA
+TransferSecurityTest     8 testes  — MFA 202, IDOR, saldo, self-transfer, extrato
+ValidationTest           3 testes  — email inválido, amount zero/negativo
+ErrorHandlingTest        7 testes  — formato padrão de erro
+StaticFrontendTest      14 testes  — front-end estático servido, API protegida
+ProdProfileConfigTest    2 testes  — perfil de produção sem segredos
+JwtServiceTest           3 testes  — generate, validate, secret diferente
+MfaServiceTest           3 testes  — secret, verify null, código errado
 ─────────────────────────────────────
-Total: 40 testes
+Total: 51 passed
 ```
 
 ---
@@ -250,7 +263,8 @@ secure-transaction-api/
 ├── src/main/resources/
 │   ├── static/          # Front-end HTML/CSS/JS
 │   └── application-prod.yml
-├── src/test/java/       # 40 testes de segurança e integração
+├── src/test/java/       # 51 testes de segurança e integração
+├── docs/                # documentação do Projeto Integrador II
 ├── Dockerfile
 └── pom.xml
 ```

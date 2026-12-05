@@ -18,6 +18,21 @@ It complements **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehic
 
 ---
 
+## 🎓 Projeto Integrador II
+
+Coursework documentation (in Portuguese):
+
+| Folder | Contents |
+|---|---|
+| [docs/situacao-1](docs/situacao-1) | Planning: [scope](docs/situacao-1/escopo.md), [use cases](docs/situacao-1/casos-de-uso.md), [UML diagrams](docs/situacao-1/diagramas), [UI](docs/situacao-1/ihc-telas.md), data model, [schema.sql](docs/situacao-1/schema.sql) and [data dictionary](docs/situacao-1/dicionario-de-dados.md) |
+| [docs/situacao-2](docs/situacao-2) | Development: [MVC architecture](docs/situacao-2/arquitetura-mvc.md), [user manual](docs/situacao-2/manual-de-uso.md), [how to run](docs/situacao-2/como-rodar.md), [automated tests and known limitations](docs/situacao-2/testes-automatizados.md) |
+| [docs/situacao-3](docs/situacao-3) | Validation: [test plan](docs/situacao-3/plano-de-testes.md), [tester form](docs/situacao-3/formulario-testadores.md), [reviews](docs/situacao-3/avaliacoes), [fixes](docs/situacao-3/correcoes-aplicadas.md), [video](docs/situacao-3/video.md) |
+
+- **Live deployment:** _link to be added_
+- **Demo video (up to 5 min):** _link to be added_
+
+---
+
 ## ⚡ Quick start
 
 ```bash
@@ -39,7 +54,7 @@ mvn spring-boot:run   # API at http://localhost:8080
 - 📲 MFA enrollment flow: `/mfa/setup` returns the TOTP secret + `otpauth://` URI, `/mfa/enable` activates it after a valid code
 - ⚠️ Standardized JSON error responses (`{ status, message, timestamp }`), with no stack traces leaked
 - 🖥️ Plain HTML/CSS/JavaScript front-end served by the API itself: sign-up, login, MFA activation with QR code, balance, transfers and statement
-- 🧪 **40 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
+- 🧪 **51 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
 - 🗄️ In-memory H2 (dev) / PostgreSQL in production (`prod` profile, all secrets from environment variables)
 - 🐳 Multi-stage Dockerfile running as a non-root user
 
@@ -220,18 +235,18 @@ mvn test
 ```
 
 ```
-AuthIntegrationTest     5 tests  — register, login, password/email validation
-TransferSecurityTest    8 tests  — MFA 202, IDOR, statement, balance, self-transfer, no token
-MfaIntegrationTest      4 tests  — setup/enable, wrong code, large transfer without MFA, re-setup
-ErrorHandlingTest       7 tests  — validation, malformed JSON, no token, wrong password, unknown PIX key, duplicate email, decimals
-AccountControllerTest   2 tests  — own account, no token
-ValidationTest          3 tests  — invalid email, zero/negative amount
-JwtServiceTest          3 tests  — generate, validate, different secret
-MfaServiceTest          3 tests  — secret, verify null, wrong code
-ProdProfileConfigTest   2 tests  — secrets from environment with no defaults
-StaticFrontendTest      3 tests  — login page served, Portuguese UI, API still requires token
+AuthIntegrationTest      5 tests  — register, login, password validation
+AccountControllerTest    2 tests  — own account data, no token
+MfaIntegrationTest       4 tests  — MFA setup/enable, 409 without MFA
+TransferSecurityTest     8 tests  — MFA 202, IDOR, balance, self-transfer, statement
+ValidationTest           3 tests  — invalid email, zero/negative amount
+ErrorHandlingTest        7 tests  — standard error format
+StaticFrontendTest      14 tests  — static front-end served, API protected
+ProdProfileConfigTest    2 tests  — prod profile without secrets
+JwtServiceTest           3 tests  — generate, validate, different secret
+MfaServiceTest           3 tests  — secret, verify null, wrong code
 ─────────────────────────────────────
-Total: 40 tests
+Total: 51 passed
 ```
 
 ---
@@ -252,7 +267,8 @@ secure-transaction-api/
 ├── src/main/resources/
 │   ├── static/          # HTML/CSS/JS front-end
 │   └── application-prod.yml
-├── src/test/java/       # 40 security and integration tests
+├── src/test/java/       # 51 security and integration tests
+├── docs/                # Projeto Integrador II documentation
 ├── Dockerfile
 └── pom.xml
 ```
