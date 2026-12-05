@@ -1,72 +1,86 @@
 # Secure Transaction API 🔐☕
 
+**English** | [Português (BR)](README.pt-BR.md)
+
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![Security](https://img.shields.io/badge/AppSec-by%20design-red?style=for-the-badge)
-![Tests](https://img.shields.io/badge/Tests-21%20passing-brightgreen?style=for-the-badge)
-![License](https://img.shields.io/badge/License-Educational-orange?style=for-the-badge)
+[![CI](https://github.com/LuizGrochevski/secure-transaction-api/actions/workflows/ci.yml/badge.svg)](https://github.com/LuizGrochevski/secure-transaction-api/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
-API REST de transferências no estilo PIX, construída com **Spring Boot 3** e **Java 21**, com **segurança aplicada por design** — não é uma ferramenta de AppSec externa, é uma API que *é* segura.
+A PIX-style money transfer REST API built with **Spring Boot 3** and **Java 21**, with **security applied by design** — it is not an external AppSec tool, it is an API that *is* secure.
 
-Nasceu da experiência real com integração de APIs de pagamento e PIX (TxFuel). O objetivo é demonstrar MFA challenge-before-execute, proteção contra IDOR, audit log imutável e JWT com refresh, tudo dentro de um domínio de backend que eu já domino.
+It grew out of real-world experience integrating payment and PIX APIs (TxFuel). The goal is to demonstrate challenge-before-execute MFA, IDOR protection, an immutable audit log and JWT with refresh, all inside a backend domain I already know well.
 
-Complementa o **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicle-telemetry-api)** (Quarkus) mostrando o mesmo nível de rigor em Spring Boot.
+It complements **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicle-telemetry-api)** (Quarkus) by showing the same level of rigor in Spring Boot.
+
+> PIX is Brazil's instant payment system; transfers are addressed to a "PIX key" (email, phone, random key, etc.).
 
 ---
 
-## 🚀 Funcionalidades
+## ⚡ Quick start
 
-- 🔐 Autenticação JWT (access 15 min + refresh 7 dias)
-- 📱 MFA/TOTP obrigatório para transferências ≥ R$ 500 — **challenge antes da execução** (HTTP 202 + `challengeId`)
-- 🛡️ Proteção contra IDOR (ownership checks em toda query e confirmação de MFA)
-- 📝 Audit log append-only de login, register, transferências e falhas de MFA
+```bash
+git clone https://github.com/LuizGrochevski/secure-transaction-api.git
+cd secure-transaction-api
+mvn spring-boot:run   # API at http://localhost:8080
+```
+
+---
+
+## 🚀 Features
+
+- 🔐 JWT authentication (15-min access token + 7-day refresh token)
+- 📱 Mandatory MFA/TOTP for transfers ≥ R$ 500 — **challenge before execution** (HTTP 202 + `challengeId`)
+- 🛡️ IDOR protection (ownership checks on every query and on MFA confirmation)
+- 📝 Append-only audit log for login, register, transfers and MFA failures
 - 🔒 BCrypt cost 12 + Bean Validation
-- 💰 Contas com saldo inicial, chave PIX única e transferências internas
-- 🧪 **21 testes automatizados** cobrindo auth, validação, MFA flow e escalação de privilégio
-- 🗄️ H2 em memória (dev) / PostgreSQL ready
+- 💰 Accounts with an initial balance, a unique PIX key and internal transfers
+- 🧪 **21 automated tests** covering auth, validation, the MFA flow and privilege escalation
+- 🗄️ In-memory H2 (dev) / PostgreSQL ready
 
 ---
 
-## 🧠 Arquitetura de segurança
+## 🧠 Security architecture
 
 ```
-POST /transfers (valor ≥ R$500)
+POST /transfers (amount ≥ R$500)
         │
         ▼
    202 ACCEPTED + challengeId
-   (status = PENDING_MFA — dinheiro AINDA NÃO saiu)
+   (status = PENDING_MFA — money has NOT left yet)
         │
         ▼
 POST /transfers/confirm-mfa + TOTP
-        │  ownership check (só o dono do challenge)
-        │  verifica TOTP
+        │  ownership check (only the challenge owner)
+        │  verifies TOTP
         ▼
-   Debita origem / credita destino
+   Debit source / credit destination
    status = COMPLETED
-   AuditLog registrado
+   AuditLog recorded
 ```
 
-Transferências abaixo do threshold executam na hora (200 COMPLETED).  
-Nenhuma transferência grande completa sem a segunda fator.
+Transfers below the threshold execute immediately (200 COMPLETED).  
+No large transfer completes without the second factor.
 
 ---
 
-## 🛠️ Tecnologias
+## 🛠️ Tech stack
 
-| Camada | Tecnologia |
+| Layer | Technology |
 |---|---|
 | Framework | Spring Boot 3.3 |
-| Segurança | Spring Security + JJWT + TOTP (samstevens) |
-| Persistência | Spring Data JPA + H2 / PostgreSQL |
-| Validação | Bean Validation |
-| Testes | JUnit 5 + MockMvc + Spring Security Test |
-| Linguagem | Java 21 |
+| Security | Spring Security + JJWT + TOTP (samstevens) |
+| Persistence | Spring Data JPA + H2 / PostgreSQL |
+| Validation | Bean Validation |
+| Tests | JUnit 5 + MockMvc + Spring Security Test |
+| Language | Java 21 |
 
 ---
 
-## ⚙️ Instalação
+## ⚙️ Installation
 
-### Pré-requisitos
+### Prerequisites
 - Java 21+
 - Maven 3.9+
 
@@ -75,14 +89,14 @@ Nenhuma transferência grande completa sem a segunda fator.
 ```bash
 git clone https://github.com/LuizGrochevski/secure-transaction-api.git
 cd secure-transaction-api
-./mvnw spring-boot:run
+mvn spring-boot:run
 ```
 
-A API sobe em `http://localhost:8080`.
+The API starts at `http://localhost:8080`.
 
-Para outra porta:
+To use another port:
 ```bash
-./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
+mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 ```
 
 ---
@@ -90,24 +104,24 @@ Para outra porta:
 ## 📡 Endpoints
 
 ### Auth
-| Método | Rota | Auth | Descrição |
+| Method | Route | Auth | Description |
 |---|---|---|---|
-| POST | `/auth/register` | — | Cria usuário + conta com R$ 1.000 |
-| POST | `/auth/login` | — | Retorna access + refresh token |
+| POST | `/auth/register` | — | Creates a user + an account with R$ 1,000 |
+| POST | `/auth/login` | — | Returns access + refresh tokens |
 
 ### Transfers
-| Método | Rota | Auth | Descrição |
+| Method | Route | Auth | Description |
 |---|---|---|---|
-| POST | `/transfers` | JWT | Inicia transferência (202 se MFA necessário) |
-| POST | `/transfers/confirm-mfa` | JWT | Confirma TOTP e executa |
-| GET | `/transfers` | JWT | Lista apenas as do usuário autenticado |
+| POST | `/transfers` | JWT | Starts a transfer (202 if MFA is required) |
+| POST | `/transfers/confirm-mfa` | JWT | Confirms the TOTP and executes |
+| GET | `/transfers` | JWT | Lists only the authenticated user's transfers |
 
 ---
 
-## 💡 Exemplo de uso
+## 💡 Usage example
 
 ```bash
-# Registrar
+# Register
 curl -X POST http://localhost:8080/auth/register \
   -H "Content-Type: application/json" \
   -d '{"email":"luiz@test.com","password":"SenhaForte123!"}'
@@ -117,19 +131,19 @@ curl -X POST http://localhost:8080/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"luiz@test.com","password":"SenhaForte123!"}'
 
-# Transferência pequena (sem MFA)
+# Small transfer (no MFA)
 curl -X POST http://localhost:8080/transfers \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"toPixKey":"<pix-do-destino>","amount":10.00}'
+  -d '{"toPixKey":"<destination-pix-key>","amount":10.00}'
 
-# Transferência ≥ R$500 → 202 + challengeId
+# Transfer ≥ R$500 → 202 + challengeId
 curl -X POST http://localhost:8080/transfers \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"toPixKey":"<pix-do-destino>","amount":600.00}'
+  -d '{"toPixKey":"<destination-pix-key>","amount":600.00}'
 
-# Confirmar MFA
+# Confirm MFA
 curl -X POST http://localhost:8080/transfers/confirm-mfa \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
@@ -138,25 +152,25 @@ curl -X POST http://localhost:8080/transfers/confirm-mfa \
 
 ---
 
-## 🧪 Testes
+## 🧪 Tests
 
 ```bash
-./mvnw test
+mvn test
 ```
 
 ```
-AuthIntegrationTest     5 testes  — register, login, validação de senha/email
-TransferSecurityTest    7 testes  — MFA 202, IDOR, saldo, self-transfer, sem token
-ValidationTest          3 testes  — email inválido, amount zero/negativo
-JwtServiceTest          3 testes  — generate, validate, secret diferente
-MfaServiceTest          3 testes  — secret, verify null, código errado
+AuthIntegrationTest     5 tests  — register, login, password/email validation
+TransferSecurityTest    7 tests  — MFA 202, IDOR, balance, self-transfer, no token
+ValidationTest          3 tests  — invalid email, zero/negative amount
+JwtServiceTest          3 tests  — generate, validate, different secret
+MfaServiceTest          3 tests  — secret, verify null, wrong code
 ─────────────────────────────────────
 Total: 21 passed
 ```
 
 ---
 
-## 📁 Estrutura
+## 📁 Structure
 
 ```
 secure-transaction-api/
@@ -168,19 +182,22 @@ secure-transaction-api/
 │   ├── repository/      # JPA repositories
 │   ├── security/        # JwtService + JwtAuthFilter
 │   └── service/         # Auth, Transfer, Mfa, Audit
-├── src/test/java/       # 21 testes de segurança e integração
+├── src/test/java/       # 21 security and integration tests
 └── pom.xml
 ```
 
 ---
 
-## 👨‍💻 Autor
+## 👨‍💻 Author
 
 **Luiz Felipe Grochevski** — [LinkedIn](https://www.linkedin.com/in/luiz-felipe-grochevski) | [GitHub](https://github.com/LuizGrochevski)
 
 ---
 
-## ⚠️ Aviso
+## ⚠️ Disclaimer
 
-Projeto educacional. Não usar em produção sem revisão de segurança adicional (rate limiting real, secrets management, TLS, etc.).
+Educational project. Do not use in production without additional security review (real rate limiting, secrets management, TLS, etc.).
 
+## License
+
+[MIT](LICENSE)
