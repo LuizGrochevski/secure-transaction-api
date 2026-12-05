@@ -1,0 +1,33 @@
+# Perfil de produção (ativar com SPRING_PROFILES_ACTIVE=prod).
+# Todos os valores sensíveis vêm de variáveis de ambiente; nenhum segredo fica no repositório.
+# Se alguma variável obrigatória faltar, a aplicação não sobe (falha rápida).
+spring:
+  datasource:
+    # Formato JDBC: jdbc:postgresql://<host>:<porta>/<banco>
+    url: ${DATABASE_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    hibernate:
+      ddl-auto: ${DDL_AUTO:update}
+    open-in-view: false
+    show-sql: false
+  h2:
+    console:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+  # Atrás do proxy do provedor: usa X-Forwarded-For para registrar o IP real no audit log
+  forward-headers-strategy: framework
+  error:
+    include-stacktrace: never
+    include-message: never
+
+app:
+  jwt:
+    # Obrigatório e com pelo menos 32 bytes (o JwtService recusa chaves curtas)
+    secret: ${JWT_SECRET}
