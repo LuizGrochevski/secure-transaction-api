@@ -26,6 +26,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -34,7 +35,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 /**
  * Sem @Transactional de propósito: cada requisição confirma ou reverte a própria transação,
- * como em produção. Assim o teste prova que a auditoria das falhas fica gravada.
+ * como em produção. Assim o teste prova que, em cada falha, a auditoria fica gravada e
+ * nenhum saldo muda.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -50,6 +52,7 @@ class AuditPersistenceTest {
     private String token;
     private Long userId;
     private String pixKeyDestino;
+    private Long destinoId;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -59,7 +62,7 @@ class AuditPersistenceTest {
 
         String destino = "auditoria-destino-" + UUID.randomUUID() + "@test.com";
         register(destino);
-        Long destinoId = userRepo.findByEmail(destino).orElseThrow().getId();
+        destinoId = userRepo.findByEmail(destino).orElseThrow().getId();
         pixKeyDestino = accountRepo.findByUserId(destinoId).orElseThrow().getPixKey();
     }
 
@@ -68,6 +71,8 @@ class AuditPersistenceTest {
         postJson("/transfers", new TransferRequest(pixKeyDestino, new BigDecimal("600.00")))
                 .andExpect(status().isConflict());
 
+        assertBalances("1000.00", "1000.00");
+        assertTrue(transferRepo.findByUserId(userId).isEmpty());
         assertAudited("TRANSFER_BLOCKED_NO_MFA");
     }
 
@@ -78,6 +83,8 @@ class AuditPersistenceTest {
         postJson("/mfa/enable", new MfaEnableRequest(wrongCode(secret)))
                 .andExpect(status().isBadRequest());
 
+        assertBalances("1000.00", "1000.00");
+        assertFalse(userRepo.findById(userId).orElseThrow().isMfaEnabled());
         assertAudited("MFA_ENABLE_FAILED");
     }
 
@@ -85,13 +92,17 @@ class AuditPersistenceTest {
     void wrongCodeOnConfirmationIsAudited() throws Exception {
         String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
         postJson("/mfa/enable", new MfaEnableRequest(totp(secret))).andExpect(status().isOk());
-        String challengeId = json(postJson("/transfers",
+        JsonNode pending = json(postJson("/transfers",
                 new TransferRequest(pixKeyDestino, new BigDecimal("600.00")))
-                .andExpect(status().isAccepted())).get("challengeId").asText();
+                .andExpect(status().isAccepted()));
+        String challengeId = pending.get("challengeId").asText();
 
         postJson("/transfers/confirm-mfa", new ConfirmMfaRequest(challengeId, wrongCode(secret)))
                 .andExpect(status().isBadRequest());
 
+        assertBalances("1000.00", "1000.00");
+        assertEquals(Transfer.TransferStatus.PENDING_MFA,
+                transferRepo.findById(pending.get("id").asLong()).orElseThrow().getStatus());
         assertAudited("MFA_FAILED");
     }
 
@@ -105,6 +116,7 @@ class AuditPersistenceTest {
         // Gasta parte do saldo entre o pedido e a confirmação
         postJson("/transfers", new TransferRequest(pixKeyDestino, new BigDecimal("450.00")))
                 .andExpect(status().isOk());
+        assertBalances("550.00", "1450.00");
         ConfirmMfaRequest confirm =
                 new ConfirmMfaRequest(pending.get("challengeId").asText(), totp(secret));
 
@@ -115,11 +127,17 @@ class AuditPersistenceTest {
         Transfer transfer = transferRepo.findById(pending.get("id").asLong()).orElseThrow();
         assertEquals(Transfer.TransferStatus.FAILED, transfer.getStatus());
         assertNull(transfer.getChallengeId());
-        assertEquals(0, new BigDecimal("550.00")
-                .compareTo(accountRepo.findByUserId(userId).orElseThrow().getBalance()));
+        assertBalances("550.00", "1450.00");
         assertAudited("TRANSFER_FAILED");
         // O desafio foi encerrado: não pode ser reutilizado
         postJson("/transfers/confirm-mfa", confirm).andExpect(status().isNotFound());
+    }
+
+    private void assertBalances(String origem, String destino) {
+        assertEquals(new BigDecimal(origem),
+                accountRepo.findByUserId(userId).orElseThrow().getBalance());
+        assertEquals(new BigDecimal(destino),
+                accountRepo.findByUserId(destinoId).orElseThrow().getBalance());
     }
 
     private void assertAudited(String action) {

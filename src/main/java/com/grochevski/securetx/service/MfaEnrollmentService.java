@@ -3,6 +3,7 @@ package com.grochevski.securetx.service;
 import com.grochevski.securetx.domain.User;
 import com.grochevski.securetx.dto.MfaDtos.MfaSetupResponse;
 import com.grochevski.securetx.exception.ConflictException;
+import com.grochevski.securetx.exception.InvalidMfaCodeException;
 import com.grochevski.securetx.exception.NotFoundException;
 import com.grochevski.securetx.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +36,7 @@ public class MfaEnrollmentService {
         return new MfaSetupResponse(secret, mfaService.buildOtpAuthUri(user.getEmail(), secret));
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InvalidMfaCodeException.class)
     public void enable(Long userId, String code, String ip) {
         User user = userRepo.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
@@ -47,7 +48,7 @@ public class MfaEnrollmentService {
         }
         if (!mfaService.verify(user.getMfaSecret(), code)) {
             auditService.log(userId, "MFA_ENABLE_FAILED", "user", null, ip);
-            throw new IllegalArgumentException("Código MFA inválido");
+            throw new InvalidMfaCodeException();
         }
         user.setMfaEnabled(true);
         userRepo.save(user);

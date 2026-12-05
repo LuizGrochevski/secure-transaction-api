@@ -127,10 +127,10 @@ São 47 métodos de teste; o teste parametrizado do front-end roda 11 vezes, o q
 
 | Caso | Método | Resultado esperado | Execuções |
 |---|---|---|---:|
-| CT44 | `AuditPersistenceTest.blockedTransferWithoutMfaIsAudited` | Bloqueio por falta de MFA fica gravado | 1 |
-| CT45 | `AuditPersistenceTest.wrongCodeOnEnableIsAudited` | Código errado na ativação fica gravado | 1 |
-| CT46 | `AuditPersistenceTest.wrongCodeOnConfirmationIsAudited` | Código errado na confirmação fica gravado | 1 |
-| CT47 | `AuditPersistenceTest.confirmationWithoutBalanceMarksTransferAsFailedAndAudits` | Sem saldo na confirmação: `FAILED`, sem débito e com auditoria | 1 |
+| CT44 | `AuditPersistenceTest.blockedTransferWithoutMfaIsAudited` | Bloqueio por falta de MFA: auditado, sem transferência e sem mudança de saldo | 1 |
+| CT45 | `AuditPersistenceTest.wrongCodeOnEnableIsAudited` | Código errado na ativação: auditado, MFA inativo e saldos iguais | 1 |
+| CT46 | `AuditPersistenceTest.wrongCodeOnConfirmationIsAudited` | Código errado na confirmação: auditado, transferência pendente e saldos iguais | 1 |
+| CT47 | `AuditPersistenceTest.confirmationWithoutBalanceMarksTransferAsFailedAndAudits` | Sem saldo na confirmação: `FAILED`, auditado e saldos de origem e destino iguais | 1 |
 
 ## Validação: casos manuais
 

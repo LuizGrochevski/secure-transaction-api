@@ -102,4 +102,4 @@ flowchart LR
 ### UC09 Registrar auditoria
 - **Ator:** o próprio sistema
 - **Fluxo principal:** grava usuário, ação, recurso, detalhe, endereço IP e data.
-- **Observação:** o registro usa transação própria, por isso as falhas ficam gravadas mesmo quando a operação é revertida.
+- **Observação:** o registro é gravado na mesma transação da operação. Nas falhas de MFA, no bloqueio por falta de MFA e na falta de saldo na confirmação, a transação é confirmada mesmo com a resposta de erro.

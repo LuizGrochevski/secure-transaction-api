@@ -5,6 +5,8 @@ import com.grochevski.securetx.dto.TransferDtos.*;
 import com.grochevski.securetx.exception.ConflictException;
 import com.grochevski.securetx.exception.ForbiddenException;
 import com.grochevski.securetx.exception.InsufficientBalanceException;
+import com.grochevski.securetx.exception.InvalidMfaCodeException;
+import com.grochevski.securetx.exception.MfaRequiredException;
 import com.grochevski.securetx.exception.NotFoundException;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.TransferRepository;
@@ -30,7 +32,7 @@ public class TransferService {
     @Value("${app.mfa.threshold-cents}")
     private long mfaThresholdCents;
 
-    @Transactional
+    @Transactional(noRollbackFor = MfaRequiredException.class)
     public TransferResponse initiate(Long userId, TransferRequest req, String ip) {
         Account from = accountRepo.findByUserId(userId)
                 .orElseThrow(() -> new NotFoundException("Conta de origem não encontrada"));
@@ -49,7 +51,7 @@ public class TransferService {
 
         if (needsMfa && !from.getUser().isMfaEnabled()) {
             auditService.log(userId, "TRANSFER_BLOCKED_NO_MFA", "transfer", null, ip);
-            throw new ConflictException("Ative o MFA para transferências a partir de R$ 500,00");
+            throw new MfaRequiredException();
         }
 
         if (needsMfa) {
@@ -69,7 +71,7 @@ public class TransferService {
         return executeTransfer(from, to, req.amount(), userId, ip);
     }
 
-    @Transactional(noRollbackFor = InsufficientBalanceException.class)
+    @Transactional(noRollbackFor = {InvalidMfaCodeException.class, InsufficientBalanceException.class})
     public TransferResponse confirmMfa(Long userId, ConfirmMfaRequest req, String ip) {
         Transfer transfer = transferRepo.findByChallengeId(req.challengeId())
                 .orElseThrow(() -> new NotFoundException("Desafio MFA não encontrado"));
@@ -85,7 +87,7 @@ public class TransferService {
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
         if (!mfaService.verify(user.getMfaSecret(), req.code())) {
             auditService.log(userId, "MFA_FAILED", "transfer", req.challengeId(), ip);
-            throw new IllegalArgumentException("Código MFA inválido");
+            throw new InvalidMfaCodeException();
         }
         // O saldo pode ter mudado entre o pedido e a confirmação
         if (transfer.getFromAccount().getBalance().compareTo(transfer.getAmount()) < 0) {
