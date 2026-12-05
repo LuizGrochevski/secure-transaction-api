@@ -120,6 +120,27 @@ class TransferSecurityTest {
     }
 
     @Test
+    void statementShowsDirectionAndDoesNotLeakSensitiveFields() throws Exception {
+        var req = new TransferRequest(pixKeyB, new BigDecimal("7.50"));
+        mvc.perform(post("/transfers")
+                .header("Authorization", "Bearer " + tokenUserA)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(req)))
+                .andExpect(status().isOk());
+
+        MvcResult res = mvc.perform(get("/transfers")
+                        .header("Authorization", "Bearer " + tokenUserB))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].direction").value("RECEBIDA"))
+                .andExpect(jsonPath("$[0].counterpartPixKey").value(pixKeyA))
+                .andExpect(jsonPath("$[0].amount").value(7.50))
+                .andReturn();
+        String body = res.getResponse().getContentAsString();
+        assertFalse(body.contains("passwordHash"));
+        assertFalse(body.contains("mfaSecret"));
+    }
+
+    @Test
     void insufficientBalanceFails() throws Exception {
         var req = new TransferRequest(pixKeyB, new BigDecimal("99999.00"));
         mvc.perform(post("/transfers")

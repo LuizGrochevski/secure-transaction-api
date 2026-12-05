@@ -124,7 +124,22 @@ public class TransferService {
         return new TransferResponse(transfer.getId(), "COMPLETED", null, amount);
     }
 
-    public List<Transfer> listMyTransfers(Long userId) {
-        return transferRepo.findByUserId(userId); // ownership enforced in query
+    @Transactional(readOnly = true)
+    public List<TransferView> listMyTransfers(Long userId) {
+        return transferRepo.findByUserId(userId).stream() // ownership enforced in query
+                .map(t -> toView(t, userId))
+                .toList();
+    }
+
+    private static TransferView toView(Transfer t, Long userId) {
+        boolean sent = t.getFromAccount().getUser().getId().equals(userId);
+        Account counterpart = sent ? t.getToAccount() : t.getFromAccount();
+        return new TransferView(
+                t.getId(),
+                sent ? "ENVIADA" : "RECEBIDA",
+                counterpart.getPixKey(),
+                t.getAmount(),
+                t.getStatus().name(),
+                t.getCreatedAt());
     }
 }

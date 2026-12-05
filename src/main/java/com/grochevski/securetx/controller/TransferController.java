@@ -1,6 +1,5 @@
 package com.grochevski.securetx.controller;
 
-import com.grochevski.securetx.domain.Transfer;
 import com.grochevski.securetx.dto.TransferDtos.*;
 import com.grochevski.securetx.security.JwtAuthFilter.AuthUser;
 import com.grochevski.securetx.service.TransferService;
@@ -42,7 +41,7 @@ public class TransferController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Transfer>> list(@AuthenticationPrincipal AuthUser user) {
+    public ResponseEntity<List<TransferView>> list(@AuthenticationPrincipal AuthUser user) {
         return ResponseEntity.ok(transferService.listMyTransfers(user.id()));
     }
 }
