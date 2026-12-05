@@ -28,7 +28,7 @@ Coursework documentation (in Portuguese):
 | [docs/situacao-2](docs/situacao-2) | Development: [MVC architecture](docs/situacao-2/arquitetura-mvc.md), [user manual](docs/situacao-2/manual-de-uso.md), [how to run](docs/situacao-2/como-rodar.md), [automated tests and known limitations](docs/situacao-2/testes-automatizados.md) |
 | [docs/situacao-3](docs/situacao-3) | Validation: [test plan](docs/situacao-3/plano-de-testes.md), [tester form](docs/situacao-3/formulario-testadores.md), [reviews](docs/situacao-3/avaliacoes), [fixes](docs/situacao-3/correcoes-aplicadas.md), [video](docs/situacao-3/video.md) |
 
-- **Live deployment:** _link to be added_
+- **Live deployment:** https://secure-transaction-api.onrender.com (free tier: the first request may take about a minute)
 - **Demo video (up to 5 min):** _link to be added_
 
 ---

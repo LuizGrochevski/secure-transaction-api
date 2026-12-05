@@ -2,7 +2,7 @@
 
 O SecureTx é um sistema de demonstração: o dinheiro é fictício. Não use uma senha que você utiliza em outros serviços.
 
-**Endereço publicado:** _a preencher após o deploy_
+**Endereço publicado:** <https://secure-transaction-api.onrender.com> (plano gratuito: o primeiro acesso pode levar cerca de 1 minuto)
 
 ## O que você precisa
 

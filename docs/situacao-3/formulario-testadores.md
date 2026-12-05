@@ -2,7 +2,7 @@
 
 Cada uma das 5 pessoas preenche uma avaliação. Antes de testar, ler o [manual de uso](../situacao-2/manual-de-uso.md). O roteiro sugerido são os casos manuais do [plano de testes](plano-de-testes.md#validação-casos-manuais).
 
-**Link do formulário online:** _a preencher_
+**Link do formulário online:** <https://forms.gle/roiD4D1gwD5vas6g6>
 
 ## Modelo
 

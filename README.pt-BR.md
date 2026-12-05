@@ -24,7 +24,7 @@ Complementa o **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicl
 | [docs/situacao-2](docs/situacao-2) | Desenvolvimento: [arquitetura MVC](docs/situacao-2/arquitetura-mvc.md), [manual de uso](docs/situacao-2/manual-de-uso.md), [como rodar](docs/situacao-2/como-rodar.md), [testes automatizados e limitações conhecidas](docs/situacao-2/testes-automatizados.md) |
 | [docs/situacao-3](docs/situacao-3) | Validação: [plano de testes](docs/situacao-3/plano-de-testes.md), [formulário dos testadores](docs/situacao-3/formulario-testadores.md), [avaliações](docs/situacao-3/avaliacoes), [correções](docs/situacao-3/correcoes-aplicadas.md), [vídeo](docs/situacao-3/video.md) |
 
-- **Aplicação publicada:** _link a adicionar_
+- **Aplicação publicada:** https://secure-transaction-api.onrender.com (plano gratuito: o primeiro acesso pode levar cerca de 1 minuto)
 - **Vídeo de demonstração (até 5 min):** _link a adicionar_
 
 ---
