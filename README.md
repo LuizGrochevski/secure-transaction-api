@@ -36,8 +36,12 @@ mvn spring-boot:run   # API at http://localhost:8080
 - 📝 Append-only audit log for login, register, transfers and MFA failures
 - 🔒 BCrypt cost 12 + Bean Validation
 - 💰 Accounts with an initial balance, a unique PIX key and internal transfers
-- 🧪 **21 automated tests** covering auth, validation, the MFA flow and privilege escalation
-- 🗄️ In-memory H2 (dev) / PostgreSQL ready
+- 📲 MFA enrollment flow: `/mfa/setup` returns the TOTP secret + `otpauth://` URI, `/mfa/enable` activates it after a valid code
+- ⚠️ Standardized JSON error responses (`{ status, message, timestamp }`), with no stack traces leaked
+- 🖥️ Plain HTML/CSS/JavaScript front-end served by the API itself: sign-up, login, MFA activation with QR code, balance, transfers and statement
+- 🧪 **40 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
+- 🗄️ In-memory H2 (dev) / PostgreSQL in production (`prod` profile, all secrets from environment variables)
+- 🐳 Multi-stage Dockerfile running as a non-root user
 
 ---
 
@@ -92,11 +96,24 @@ cd secure-transaction-api
 mvn spring-boot:run
 ```
 
-The API starts at `http://localhost:8080`.
+The API starts at `http://localhost:8080`, and the front-end is served at the same address (open it in the browser).
 
 To use another port:
 ```bash
 mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
+```
+
+### Production (Docker + PostgreSQL)
+
+The `prod` profile reads every sensitive value from environment variables and refuses to start if a required one is missing.
+
+```bash
+docker build -t secure-transaction-api .
+docker run -p 8080:8080 \
+  -e DATABASE_URL=jdbc:postgresql://<host>:5432/<db> \
+  -e DB_USER=<user> -e DB_PASSWORD=<password> \
+  -e JWT_SECRET=<at least 32 bytes> \
+  secure-transaction-api
 ```
 
 ---
@@ -108,6 +125,17 @@ mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 |---|---|---|---|
 | POST | `/auth/register` | — | Creates a user + an account with R$ 1,000 |
 | POST | `/auth/login` | — | Returns access + refresh tokens |
+
+### Account
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| GET | `/accounts/me` | JWT | Returns the authenticated user's own account |
+
+### MFA
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| POST | `/mfa/setup` | JWT | Generates the TOTP secret and `otpauth://` URI |
+| POST | `/mfa/enable` | JWT | Activates MFA after a valid 6-digit code |
 
 ### Transfers
 | Method | Route | Auth | Description |
@@ -193,12 +221,17 @@ mvn test
 
 ```
 AuthIntegrationTest     5 tests  — register, login, password/email validation
-TransferSecurityTest    7 tests  — MFA 202, IDOR, balance, self-transfer, no token
+TransferSecurityTest    8 tests  — MFA 202, IDOR, statement, balance, self-transfer, no token
+MfaIntegrationTest      4 tests  — setup/enable, wrong code, large transfer without MFA, re-setup
+ErrorHandlingTest       7 tests  — validation, malformed JSON, no token, wrong password, unknown PIX key, duplicate email, decimals
+AccountControllerTest   2 tests  — own account, no token
 ValidationTest          3 tests  — invalid email, zero/negative amount
 JwtServiceTest          3 tests  — generate, validate, different secret
 MfaServiceTest          3 tests  — secret, verify null, wrong code
+ProdProfileConfigTest   2 tests  — secrets from environment with no defaults
+StaticFrontendTest      3 tests  — login page served, Portuguese UI, API still requires token
 ─────────────────────────────────────
-Total: 21 passed
+Total: 40 tests
 ```
 
 ---
@@ -209,13 +242,18 @@ Total: 21 passed
 secure-transaction-api/
 ├── src/main/java/com/grochevski/securetx/
 │   ├── config/          # SecurityConfig + GlobalExceptionHandler
-│   ├── controller/      # Auth + Transfer
+│   ├── controller/      # Auth, Account, Mfa, Transfer
 │   ├── domain/          # User, Account, Transfer, AuditLog
-│   ├── dto/             # Request/Response records
+│   ├── dto/             # Request/Response records + ApiError
+│   ├── exception/       # Typed exceptions mapped to HTTP status
 │   ├── repository/      # JPA repositories
-│   ├── security/        # JwtService + JwtAuthFilter
-│   └── service/         # Auth, Transfer, Mfa, Audit
-├── src/test/java/       # 21 security and integration tests
+│   ├── security/        # JwtService + JwtAuthFilter + JSON 401/403 handler
+│   └── service/         # Auth, Account, Transfer, Mfa, MfaEnrollment, Audit
+├── src/main/resources/
+│   ├── static/          # HTML/CSS/JS front-end
+│   └── application-prod.yml
+├── src/test/java/       # 40 security and integration tests
+├── Dockerfile
 └── pom.xml
 ```
 

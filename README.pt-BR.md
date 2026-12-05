@@ -34,8 +34,12 @@ mvn spring-boot:run   # API em http://localhost:8080
 - 📝 Audit log append-only de login, register, transferências e falhas de MFA
 - 🔒 BCrypt cost 12 + Bean Validation
 - 💰 Contas com saldo inicial, chave PIX única e transferências internas
-- 🧪 **21 testes automatizados** cobrindo auth, validação, MFA flow e escalação de privilégio
-- 🗄️ H2 em memória (dev) / PostgreSQL ready
+- 📲 Fluxo de cadastro do MFA: `/mfa/setup` devolve o secret TOTP + URI `otpauth://`, `/mfa/enable` ativa após um código válido
+- ⚠️ Respostas de erro padronizadas em JSON (`{ status, message, timestamp }`), sem vazar stack trace
+- 🖥️ Front-end em HTML/CSS/JavaScript puro servido pela própria API: cadastro, login, ativação do MFA com QR code, saldo, transferências e extrato
+- 🧪 **40 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
+- 🗄️ H2 em memória (dev) / PostgreSQL em produção (perfil `prod`, todos os segredos via variáveis de ambiente)
+- 🐳 Dockerfile multi-stage rodando com usuário sem privilégios
 
 ---
 
@@ -90,11 +94,24 @@ cd secure-transaction-api
 mvn spring-boot:run
 ```
 
-A API sobe em `http://localhost:8080`.
+A API sobe em `http://localhost:8080`, e o front-end fica no mesmo endereço (abra no navegador).
 
 Para outra porta:
 ```bash
 mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
+```
+
+### Produção (Docker + PostgreSQL)
+
+O perfil `prod` lê todos os valores sensíveis de variáveis de ambiente e não sobe se faltar alguma obrigatória.
+
+```bash
+docker build -t secure-transaction-api .
+docker run -p 8080:8080 \
+  -e DATABASE_URL=jdbc:postgresql://<host>:5432/<banco> \
+  -e DB_USER=<usuario> -e DB_PASSWORD=<senha> \
+  -e JWT_SECRET=<no mínimo 32 bytes> \
+  secure-transaction-api
 ```
 
 ---
@@ -106,6 +123,17 @@ mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8081
 |---|---|---|---|
 | POST | `/auth/register` | — | Cria usuário + conta com R$ 1.000 |
 | POST | `/auth/login` | — | Retorna access + refresh token |
+
+### Conta
+| Método | Rota | Auth | Descrição |
+|---|---|---|---|
+| GET | `/accounts/me` | JWT | Retorna a conta do próprio usuário autenticado |
+
+### MFA
+| Método | Rota | Auth | Descrição |
+|---|---|---|---|
+| POST | `/mfa/setup` | JWT | Gera o secret TOTP e a URI `otpauth://` |
+| POST | `/mfa/enable` | JWT | Ativa o MFA após um código de 6 dígitos válido |
 
 ### Transfers
 | Método | Rota | Auth | Descrição |
@@ -191,12 +219,17 @@ mvn test
 
 ```
 AuthIntegrationTest     5 testes  — register, login, validação de senha/email
-TransferSecurityTest    7 testes  — MFA 202, IDOR, saldo, self-transfer, sem token
+TransferSecurityTest    8 testes  — MFA 202, IDOR, extrato, saldo, self-transfer, sem token
+MfaIntegrationTest      4 testes  — setup/enable, código errado, transferência grande sem MFA, setup repetido
+ErrorHandlingTest       7 testes  — validação, JSON malformado, sem token, senha errada, chave PIX inexistente, email duplicado, casas decimais
+AccountControllerTest   2 testes  — própria conta, sem token
 ValidationTest          3 testes  — email inválido, amount zero/negativo
 JwtServiceTest          3 testes  — generate, validate, secret diferente
 MfaServiceTest          3 testes  — secret, verify null, código errado
+ProdProfileConfigTest   2 testes  — segredos vindos do ambiente, sem valor padrão
+StaticFrontendTest      3 testes  — página de login servida, interface em português, API continua exigindo token
 ─────────────────────────────────────
-Total: 21 passed
+Total: 40 testes
 ```
 
 ---
@@ -207,13 +240,18 @@ Total: 21 passed
 secure-transaction-api/
 ├── src/main/java/com/grochevski/securetx/
 │   ├── config/          # SecurityConfig + GlobalExceptionHandler
-│   ├── controller/      # Auth + Transfer
+│   ├── controller/      # Auth, Account, Mfa, Transfer
 │   ├── domain/          # User, Account, Transfer, AuditLog
-│   ├── dto/             # Request/Response records
+│   ├── dto/             # Request/Response records + ApiError
+│   ├── exception/       # Exceções tipadas mapeadas para status HTTP
 │   ├── repository/      # JPA repositories
-│   ├── security/        # JwtService + JwtAuthFilter
-│   └── service/         # Auth, Transfer, Mfa, Audit
-├── src/test/java/       # 21 testes de segurança e integração
+│   ├── security/        # JwtService + JwtAuthFilter + handler JSON de 401/403
+│   └── service/         # Auth, Account, Transfer, Mfa, MfaEnrollment, Audit
+├── src/main/resources/
+│   ├── static/          # Front-end HTML/CSS/JS
+│   └── application-prod.yml
+├── src/test/java/       # 40 testes de segurança e integração
+├── Dockerfile
 └── pom.xml
 ```
 
