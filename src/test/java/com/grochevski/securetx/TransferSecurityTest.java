@@ -3,10 +3,12 @@ package com.grochevski.securetx;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.domain.Account;
+import com.grochevski.securetx.domain.User;
 import com.grochevski.securetx.dto.AuthDtos.*;
 import com.grochevski.securetx.dto.TransferDtos.*;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.UserRepository;
+import com.grochevski.securetx.service.MfaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,6 +54,12 @@ class TransferSecurityTest {
         Long userIdA = userRepo.findByEmail(emailA).orElseThrow().getId();
         pixKeyB = accountRepo.findByUserId(userIdB).orElseThrow().getPixKey();
         pixKeyA = accountRepo.findByUserId(userIdA).orElseThrow().getPixKey();
+
+        // Transferências >= R$ 500 exigem MFA ativado (senão a API responde 409)
+        User userA = userRepo.findById(userIdA).orElseThrow();
+        userA.setMfaSecret(new MfaService().generateSecret());
+        userA.setMfaEnabled(true);
+        userRepo.save(userA);
     }
 
     private String registerAndGetToken(String email) throws Exception {

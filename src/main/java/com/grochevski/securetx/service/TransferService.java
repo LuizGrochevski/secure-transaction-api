@@ -2,6 +2,7 @@ package com.grochevski.securetx.service;
 
 import com.grochevski.securetx.domain.*;
 import com.grochevski.securetx.dto.TransferDtos.*;
+import com.grochevski.securetx.exception.ConflictException;
 import com.grochevski.securetx.repository.AccountRepository;
 import com.grochevski.securetx.repository.TransferRepository;
 import com.grochevski.securetx.repository.UserRepository;
@@ -43,6 +44,11 @@ public class TransferService {
         long amountCents = req.amount().multiply(new BigDecimal("100")).longValue();
         boolean needsMfa = amountCents >= mfaThresholdCents;
 
+        if (needsMfa && !from.getUser().isMfaEnabled()) {
+            auditService.log(userId, "TRANSFER_BLOCKED_NO_MFA", "transfer", null, ip);
+            throw new ConflictException("Ative o MFA para transferências a partir de R$ 500,00");
+        }
+
         if (needsMfa) {
             String challengeId = UUID.randomUUID().toString();
             Transfer transfer = Transfer.builder()
@@ -76,6 +82,13 @@ public class TransferService {
         if (!mfaService.verify(user.getMfaSecret(), req.code())) {
             auditService.log(userId, "MFA_FAILED", "transfer", req.challengeId(), ip);
             throw new IllegalArgumentException("Invalid MFA code");
+        }
+        // O saldo pode ter mudado entre o pedido e a confirmação
+        if (transfer.getFromAccount().getBalance().compareTo(transfer.getAmount()) < 0) {
+            transfer.setStatus(Transfer.TransferStatus.FAILED);
+            transfer.setChallengeId(null);
+            transferRepo.save(transfer);
+            throw new IllegalArgumentException("Insufficient balance");
         }
 
         return executeTransfer(
