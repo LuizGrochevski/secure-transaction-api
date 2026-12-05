@@ -22,6 +22,7 @@ sequenceDiagram
     TS->>TS: valida destino, saldo e limite de MFA
 
     alt MFA inativo
+        TS->>DB: auditoria TRANSFER_BLOCKED_NO_MFA
         TS-->>F: 409 Ative o MFA
     else MFA ativo
         TS->>DB: grava transferência PENDING_MFA com challengeId
@@ -43,11 +44,13 @@ sequenceDiagram
             TS->>M: verify(segredo, código)
             alt código inválido
                 M-->>TS: false
+                TS->>DB: auditoria MFA_FAILED
                 TS-->>F: 400 Código MFA inválido
             else código válido
                 M-->>TS: true
                 TS->>TS: confere o saldo novamente
                 alt saldo insuficiente
+                    TS->>DB: transferência FAILED e auditoria TRANSFER_FAILED
                     TS-->>F: 400 Saldo insuficiente
                 else saldo suficiente
                     TS->>DB: debita origem e credita destino

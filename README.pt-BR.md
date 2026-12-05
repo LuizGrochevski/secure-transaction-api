@@ -10,7 +10,7 @@
 
 API REST de transferências no estilo PIX, construída com **Spring Boot 3** e **Java 21**, com **segurança aplicada por design** — não é uma ferramenta de AppSec externa, é uma API que *é* segura.
 
-Nasceu da experiência real com integração de APIs de pagamento e PIX (TxFuel). O objetivo é demonstrar MFA challenge-before-execute, proteção contra IDOR, audit log imutável e JWT com refresh, tudo dentro de um domínio de backend que eu já domino.
+Nasceu da experiência real com integração de APIs de pagamento e PIX (TxFuel). O objetivo é demonstrar MFA challenge-before-execute, proteção contra IDOR, audit log append-only e tokens JWT de acesso de curta duração, tudo dentro de um domínio de backend que eu já domino.
 
 Complementa o **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicle-telemetry-api)** (Quarkus) mostrando o mesmo nível de rigor em Spring Boot.
 
@@ -41,7 +41,7 @@ mvn spring-boot:run   # API em http://localhost:8080
 
 ## 🚀 Funcionalidades
 
-- 🔐 Autenticação JWT (access 15 min + refresh 7 dias)
+- 🔐 Autenticação JWT (access token de 15 min). Um refresh token de 7 dias também é emitido e é recusado como token de acesso; ainda não há endpoint de renovação
 - 📱 MFA/TOTP obrigatório para transferências ≥ R$ 500 — **challenge antes da execução** (HTTP 202 + `challengeId`)
 - 🛡️ Proteção contra IDOR (ownership checks em toda query e confirmação de MFA)
 - 📝 Audit log append-only de login, register, transferências e falhas de MFA
@@ -50,7 +50,7 @@ mvn spring-boot:run   # API em http://localhost:8080
 - 📲 Fluxo de cadastro do MFA: `/mfa/setup` devolve o secret TOTP + URI `otpauth://`, `/mfa/enable` ativa após um código válido
 - ⚠️ Respostas de erro padronizadas em JSON (`{ status, message, timestamp }`), sem vazar stack trace
 - 🖥️ Front-end em HTML/CSS/JavaScript puro servido pela própria API: cadastro, login, ativação do MFA com QR code, saldo, transferências e extrato
-- 🧪 **51 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
+- 🧪 **57 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
 - 🗄️ H2 em memória (dev) / PostgreSQL em produção (perfil `prod`, todos os segredos via variáveis de ambiente)
 - 🐳 Dockerfile multi-stage rodando com usuário sem privilégios
 
@@ -88,7 +88,7 @@ Nenhuma transferência grande completa sem a segunda fator.
 | Segurança | Spring Security + JJWT + TOTP (samstevens) |
 | Persistência | Spring Data JPA + H2 / PostgreSQL |
 | Validação | Bean Validation |
-| Testes | JUnit 5 + MockMvc + Spring Security Test |
+| Testes | JUnit 5 + MockMvc |
 | Linguagem | Java 21 |
 
 ---
@@ -231,18 +231,19 @@ mvn test
 ```
 
 ```
-AuthIntegrationTest      5 testes  — register, login, validação de senha
+AuthIntegrationTest      6 testes  — register, login, validação de senha, refresh token recusado
 AccountControllerTest    2 testes  — dados da própria conta, sem token
 MfaIntegrationTest       4 testes  — setup/enable do MFA, 409 sem MFA
+AuditPersistenceTest     4 testes  — auditoria de falhas gravada, transferência FAILED
 TransferSecurityTest     8 testes  — MFA 202, IDOR, saldo, self-transfer, extrato
 ValidationTest           3 testes  — email inválido, amount zero/negativo
 ErrorHandlingTest        7 testes  — formato padrão de erro
 StaticFrontendTest      14 testes  — front-end estático servido, API protegida
 ProdProfileConfigTest    2 testes  — perfil de produção sem segredos
-JwtServiceTest           3 testes  — generate, validate, secret diferente
+JwtServiceTest           4 testes  — generate, validate, secret diferente, tipo do token
 MfaServiceTest           3 testes  — secret, verify null, código errado
 ─────────────────────────────────────
-Total: 51 passed
+Total: 57 passed
 ```
 
 ---
@@ -263,7 +264,7 @@ secure-transaction-api/
 ├── src/main/resources/
 │   ├── static/          # Front-end HTML/CSS/JS
 │   └── application-prod.yml
-├── src/test/java/       # 51 testes de segurança e integração
+├── src/test/java/       # 57 testes de segurança e integração
 ├── docs/                # documentação do Projeto Integrador II
 ├── Dockerfile
 └── pom.xml

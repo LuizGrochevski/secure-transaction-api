@@ -62,6 +62,7 @@ A documentação interativa fica em `/swagger-ui.html`.
 ## Segurança
 
 - Sessão sem estado: cada requisição leva o token no cabeçalho `Authorization: Bearer`. Por não usar cookies de sessão, a proteção CSRF está desativada.
+- Cada JWT declara o tipo (`access` ou `refresh`) e somente o de acesso autentica requisições.
 - O identificador do usuário é lido do token assinado. Nenhum endpoint recebe o id da conta de origem.
 - A confirmação de MFA verifica se a transferência pertence a quem chama.
 - O extrato expõe da outra parte apenas a chave PIX.

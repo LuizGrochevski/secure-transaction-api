@@ -42,6 +42,8 @@ Na versão atual não é possível desativar o MFA nem trocar o aplicativo depoi
 2. Na janela de confirmação, digite o código atual do aplicativo.
 3. Clique em **Confirmar**.
 
+Se o saldo não for mais suficiente nesse momento, a transferência aparece no extrato como "Falhou".
+
 Se você clicar em **Cancelar**, nada é debitado. A transferência continua no extrato como "Aguardando MFA" e não pode ser retomada pela interface.
 
 ## 6. Sair

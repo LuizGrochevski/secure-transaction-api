@@ -30,7 +30,7 @@ SGBD de produção: PostgreSQL 16. DDL completo em [schema.sql](schema.sql).
 | from_account_id | BIGINT | Não | FK | Conta de origem | Referencia `accounts.id`; deve ser do usuário autenticado |
 | to_account_id | BIGINT | Não | FK | Conta de destino | Referencia `accounts.id`; diferente da origem |
 | amount | NUMERIC(19,2) | Não | | Valor em reais | Mínimo 0,01; até 15 dígitos inteiros e 2 decimais na entrada da API |
-| status | VARCHAR(255) | Não | | Situação | `PENDING_MFA`, `COMPLETED`, `FAILED` ou `CANCELLED` (restrição `CHECK`). Na versão atual só `PENDING_MFA` e `COMPLETED` chegam a ser gravados |
+| status | VARCHAR(255) | Não | | Situação | `PENDING_MFA`, `COMPLETED`, `FAILED` ou `CANCELLED` (restrição `CHECK`). `CANCELLED` ainda não é usado pela aplicação |
 | challenge_id | VARCHAR(255) | Sim | | Identificador do desafio MFA | UUID enquanto pendente; nulo nas demais situações |
 | created_at | TIMESTAMP(6) WITH TIME ZONE | Não | | Momento do pedido | Preenchido pela aplicação; ordena o extrato |
 
@@ -48,15 +48,16 @@ SGBD de produção: PostgreSQL 16. DDL completo em [schema.sql](schema.sql).
 
 ### Valores de `action`
 
-| Ação | Quando ocorre | Persistida hoje? |
-|---|---|---|
-| REGISTER | Cadastro concluído | Sim |
-| LOGIN | Login bem-sucedido | Sim |
-| LOGIN_FAILED | Senha errada em e-mail existente | Sim |
-| MFA_SETUP | Segredo TOTP gerado | Sim |
-| MFA_ENABLED | MFA ativado | Sim |
-| TRANSFER_PENDING_MFA | Transferência aguardando código | Sim |
-| TRANSFER_COMPLETED | Transferência concluída | Sim |
-| MFA_ENABLE_FAILED | Código errado na ativação | Não (transação revertida) |
-| MFA_FAILED | Código errado na confirmação | Não (transação revertida) |
-| TRANSFER_BLOCKED_NO_MFA | Valor alto sem MFA | Não (transação revertida) |
+| Ação | Quando ocorre |
+|---|---|
+| REGISTER | Cadastro concluído |
+| LOGIN | Login bem-sucedido |
+| LOGIN_FAILED | Senha errada em e-mail existente |
+| MFA_SETUP | Segredo TOTP gerado |
+| MFA_ENABLE_FAILED | Código errado na ativação |
+| MFA_ENABLED | MFA ativado |
+| TRANSFER_BLOCKED_NO_MFA | Valor alto sem MFA |
+| TRANSFER_PENDING_MFA | Transferência aguardando código |
+| MFA_FAILED | Código errado na confirmação |
+| TRANSFER_FAILED | Saldo insuficiente na confirmação |
+| TRANSFER_COMPLETED | Transferência concluída |

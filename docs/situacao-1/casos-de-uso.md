@@ -87,7 +87,7 @@ flowchart LR
 - **Ator:** cliente, com o aplicativo autenticador
 - **Pré-condição:** transferência aguardando MFA
 - **Fluxo principal:** digita o código atual; o sistema confere o dono e o código, debita a origem e credita o destino.
-- **Alternativos:** desafio inexistente (404); desafio de outra pessoa (403); código errado (400, pode tentar de novo); saldo insuficiente no momento da confirmação (400).
+- **Alternativos:** desafio inexistente (404); desafio de outra pessoa (403); código errado (400, pode tentar de novo); saldo insuficiente no momento da confirmação (400, e a transferência passa a `FAILED`).
 - **Endpoint:** `POST /transfers/confirm-mfa`
 
 ### UC07 Consultar extrato
@@ -102,4 +102,4 @@ flowchart LR
 ### UC09 Registrar auditoria
 - **Ator:** o próprio sistema
 - **Fluxo principal:** grava usuário, ação, recurso, detalhe, endereço IP e data.
-- **Observação:** os eventos de falha gerados dentro de transações revertidas não são persistidos na versão atual (ver [limitações conhecidas](../situacao-2/testes-automatizados.md#limitações-conhecidas)).
+- **Observação:** o registro usa transação própria, por isso as falhas ficam gravadas mesmo quando a operação é revertida.

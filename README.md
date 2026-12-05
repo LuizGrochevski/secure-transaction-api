@@ -10,7 +10,7 @@
 
 A PIX-style money transfer REST API built with **Spring Boot 3** and **Java 21**, with **security applied by design** — it is not an external AppSec tool, it is an API that *is* secure.
 
-It grew out of real-world experience integrating payment and PIX APIs (TxFuel). The goal is to demonstrate challenge-before-execute MFA, IDOR protection, an immutable audit log and JWT with refresh, all inside a backend domain I already know well.
+It grew out of real-world experience integrating payment and PIX APIs (TxFuel). The goal is to demonstrate challenge-before-execute MFA, IDOR protection, an append-only audit log and short-lived JWT access tokens, all inside a backend domain I already know well.
 
 It complements **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicle-telemetry-api)** (Quarkus) by showing the same level of rigor in Spring Boot.
 
@@ -45,7 +45,7 @@ mvn spring-boot:run   # API at http://localhost:8080
 
 ## 🚀 Features
 
-- 🔐 JWT authentication (15-min access token + 7-day refresh token)
+- 🔐 JWT authentication (15-min access token). A 7-day refresh token is also issued and is rejected as an access token; there is no renewal endpoint yet
 - 📱 Mandatory MFA/TOTP for transfers ≥ R$ 500 — **challenge before execution** (HTTP 202 + `challengeId`)
 - 🛡️ IDOR protection (ownership checks on every query and on MFA confirmation)
 - 📝 Append-only audit log for login, register, transfers and MFA failures
@@ -54,7 +54,7 @@ mvn spring-boot:run   # API at http://localhost:8080
 - 📲 MFA enrollment flow: `/mfa/setup` returns the TOTP secret + `otpauth://` URI, `/mfa/enable` activates it after a valid code
 - ⚠️ Standardized JSON error responses (`{ status, message, timestamp }`), with no stack traces leaked
 - 🖥️ Plain HTML/CSS/JavaScript front-end served by the API itself: sign-up, login, MFA activation with QR code, balance, transfers and statement
-- 🧪 **51 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
+- 🧪 **57 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
 - 🗄️ In-memory H2 (dev) / PostgreSQL in production (`prod` profile, all secrets from environment variables)
 - 🐳 Multi-stage Dockerfile running as a non-root user
 
@@ -92,7 +92,7 @@ No large transfer completes without the second factor.
 | Security | Spring Security + JJWT + TOTP (samstevens) |
 | Persistence | Spring Data JPA + H2 / PostgreSQL |
 | Validation | Bean Validation |
-| Tests | JUnit 5 + MockMvc + Spring Security Test |
+| Tests | JUnit 5 + MockMvc |
 | Language | Java 21 |
 
 ---
@@ -235,18 +235,19 @@ mvn test
 ```
 
 ```
-AuthIntegrationTest      5 tests  — register, login, password validation
+AuthIntegrationTest      6 tests  — register, login, password validation, refresh token rejected
 AccountControllerTest    2 tests  — own account data, no token
 MfaIntegrationTest       4 tests  — MFA setup/enable, 409 without MFA
+AuditPersistenceTest     4 tests  — failure audit persisted, FAILED transfer
 TransferSecurityTest     8 tests  — MFA 202, IDOR, balance, self-transfer, statement
 ValidationTest           3 tests  — invalid email, zero/negative amount
 ErrorHandlingTest        7 tests  — standard error format
 StaticFrontendTest      14 tests  — static front-end served, API protected
 ProdProfileConfigTest    2 tests  — prod profile without secrets
-JwtServiceTest           3 tests  — generate, validate, different secret
+JwtServiceTest           4 tests  — generate, validate, different secret, token type
 MfaServiceTest           3 tests  — secret, verify null, wrong code
 ─────────────────────────────────────
-Total: 51 passed
+Total: 57 passed
 ```
 
 ---
@@ -267,7 +268,7 @@ secure-transaction-api/
 ├── src/main/resources/
 │   ├── static/          # HTML/CSS/JS front-end
 │   └── application-prod.yml
-├── src/test/java/       # 51 security and integration tests
+├── src/test/java/       # 57 security and integration tests
 ├── docs/                # Projeto Integrador II documentation
 ├── Dockerfile
 └── pom.xml

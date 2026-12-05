@@ -24,7 +24,7 @@ flowchart TD
     desistiu -- não --> confere{Código válido?}
     confere -- não --> codigo
     confere -- sim --> saldo2{Saldo ainda suficiente?}
-    saldo2 -- não --> e400c[/400 saldo insuficiente/]
+    saldo2 -- não --> e400c[/Marcar FAILED e responder 400/]
     saldo2 -- sim --> executar
     executar --> concluida[Marcar COMPLETED e auditar]
     concluida --> mostrar[/Atualizar saldo e extrato/]
