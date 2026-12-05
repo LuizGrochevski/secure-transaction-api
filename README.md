@@ -135,20 +135,53 @@ curl -X POST http://localhost:8080/auth/login \
 curl -X POST http://localhost:8080/transfers \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
-  -d '{"toPixKey":"<destination-pix-key>","amount":10.00}'
+  -d '{"toPixKey":"<destination-pix-key>","amount":10.50}'
+# Response (HTTP 200):
+# {"id":3,"status":"COMPLETED","challengeId":null,"amount":10.50}
+
+# Enable MFA (required for transfers ≥ R$ 500; without it the API returns 409)
+curl -X POST http://localhost:8080/mfa/setup \
+  -H "Authorization: Bearer <token>"
+# Response (HTTP 200): {"secret":"<base32-secret>","otpauthUri":"otpauth://totp/...&issuer=SecureTx&algorithm=SHA1&digits=6&period=30"}
+
+curl -X POST http://localhost:8080/mfa/enable \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{"code":"<6-digit code from the authenticator app>"}'
+# Response (HTTP 200):
+# {"mfaEnabled":true}
 
 # Transfer ≥ R$500 → 202 + challengeId
 curl -X POST http://localhost:8080/transfers \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"toPixKey":"<destination-pix-key>","amount":600.00}'
+# Response (HTTP 202 Accepted) — nothing is debited until the code is confirmed:
+# {"id":2,"status":"PENDING_MFA","challengeId":"3104871c-1cf3-469d-aa42-89f4da68e2fc","amount":600.00}
 
 # Confirm MFA
 curl -X POST http://localhost:8080/transfers/confirm-mfa \
   -H "Authorization: Bearer <token>" \
   -H "Content-Type: application/json" \
   -d '{"challengeId":"<uuid>","code":"123456"}'
+# Response (HTTP 200):
+# {"id":2,"status":"COMPLETED","challengeId":null,"amount":600.00}
 ```
+
+#### Error responses (standard format `{ status, message, timestamp }`, messages in Portuguese)
+
+```bash
+# Another user tries to confirm someone else's challengeId (IDOR) (HTTP 403)
+{"status":403,"message":"Esta transferência não pertence ao usuário autenticado","timestamp":"2026-12-05T01:09:07.380421341Z"}
+
+# Transfer ≥ R$ 500 without MFA enabled (HTTP 409)
+{"status":409,"message":"Ative o MFA para transferências a partir de R$ 500,00","timestamp":"2026-12-05T01:09:13.896065819Z"}
+
+# Request without a token (HTTP 401)
+{"status":401,"message":"Autenticação necessária: envie um token válido no cabeçalho Authorization","timestamp":"2026-12-05T01:09:07.467631317Z"}
+```
+
+> The responses above were captured from a real local run (H2 profile) on 2026-12-05; ids, PIX keys and timestamps will differ on each run.
 
 ---
 
