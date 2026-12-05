@@ -72,7 +72,7 @@ class TransferSecurityTest {
         mvc.perform(post("/transfers")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(mapper.writeValueAsString(req)))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
