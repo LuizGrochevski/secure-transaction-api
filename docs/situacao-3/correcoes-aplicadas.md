@@ -1,6 +1,6 @@
 # Correções aplicadas
 
-Os 5 testadores não reportaram defeitos ([avaliações](avaliacoes/)). Os três defeitos abaixo foram encontrados na verificação interna e corrigidos em 04/12/2026, antes dos testes com usuários.
+Os 5 testadores não reportaram defeitos ([avaliações](avaliacoes/)). Os três defeitos abaixo foram encontrados na verificação interna e corrigidos em 04/12/2026, antes dos testes com usuários. Um quarto problema apareceu no [reteste em produção](#defeito-encontrado-no-reteste-em-produção-07122026).
 
 | Nº | Defeito | Causa | Correção | Commit |
 |---|---|---|---|---|
@@ -16,10 +16,21 @@ Em `2ff457d` a auditoria voltou para a transação da operação, usando uma só
 
 Verificação manual em 04/12/2026, no perfil `prod` com PostgreSQL 16: cadastros simultâneos em grupos de 5 e de 10 terminaram sem erro 500.
 
+## Defeito encontrado no reteste em produção (07/12/2026)
+
+Encontrado pelo desenvolvedor ao repetir uma transferência de R$ 600 na aplicação publicada, depois dos testes com usuários: apareceram duas transações, uma delas `PENDING_MFA`, e o extrato do recebedor mostrava "+ R$ 600" sem confirmação.
+
+| Defeito | Causa | Correção | Commit |
+|---|---|---|---|
+| Transferência não confirmada aparecia como valor creditado e debitado | O extrato devolvia todas as situações para as duas partes, e a tela punha sinal +/− em todas | O recebedor só vê transferências `COMPLETED`; quem envia vê as demais sem sinal, e a pendente aparece como "Aguardando confirmação" | `5b99408` |
+| Era possível registrar transferências idênticas em sequência | O backend não verificava repetição (o botão já era desabilitado durante o envio) | Mesma origem, destino e valor em menos de 5 segundos retorna 409 | `5b99408` |
+
+O saldo do recebedor **não** era alterado por transferência pendente: o crédito só ocorre na confirmação. O defeito era de exibição. Testes: `PendingTransferTest`.
+
 ## Itens não corrigidos
 
 Não há item pendente vindo dos testadores. As limitações conhecidas do projeto estão em [testes automatizados](../situacao-2/testes-automatizados.md#limitações-dos-testes).
 
 ## Reteste
 
-`./mvnw test` em 07/12/2026: 57 testes, nenhuma falha.
+`./mvnw test` em 07/12/2026, após a correção do reteste: 59 testes, nenhuma falha.

@@ -8,7 +8,7 @@ Ferramentas: JUnit 5, Spring Boot Test, MockMvc e Spring Security Test. Os teste
 
 ## Resultado
 
-Execução local em 04/12/2026: **57 testes, 0 falhas, 0 erros, 0 ignorados**.
+Execução local em 07/12/2026: **59 testes, 0 falhas, 0 erros, 0 ignorados**.
 
 | Classe | Tipo | Testes | O que cobre |
 |---|---|---:|---|
@@ -17,13 +17,14 @@ Execução local em 04/12/2026: **57 testes, 0 falhas, 0 erros, 0 ignorados**.
 | `MfaIntegrationTest` | Integração | 4 | Ativação do MFA e fluxo de valor alto |
 | `AuditPersistenceTest` | Integração sem transação de teste | 4 | Falhas auditadas sem alteração de saldo; transferência marcada como `FAILED` |
 | `TransferSecurityTest` | Integração | 8 | Transferências, extrato e posse do desafio |
+| `PendingTransferTest` | Integração sem transação de teste | 2 | Pendência sem crédito e envio duplicado |
 | `ValidationTest` | Integração | 3 | Entradas inválidas |
 | `ErrorHandlingTest` | Integração | 7 | Formato padrão de erro |
 | `StaticFrontendTest` | Integração | 14 | Entrega do front-end e proteção da API |
 | `ProdProfileConfigTest` | Configuração | 2 | Perfil de produção sem segredos |
 | `JwtServiceTest` | Unitário | 4 | Emissão, validação e tipo do token |
 | `MfaServiceTest` | Unitário | 3 | Segredo e verificação de código |
-| **Total** | | **57** | |
+| **Total** | | **59** | |
 
 A relação teste a teste está no [plano de testes](../situacao-3/plano-de-testes.md).
 
@@ -56,6 +57,7 @@ Levantadas pela leitura do código.
 | 3 | Sem *rate limit* | A dependência bucket4j e a propriedade `app.rate-limit` existem, mas nenhum filtro as usa |
 | 4 | Segredo TOTP armazenado sem criptografia | Quem ler o banco consegue gerar códigos |
 | 5 | Não há endpoint para usar o refresh token | A sessão termina em 15 minutos e exige novo login |
+| 6 | A recusa de transferência duplicada não é atômica | Duas requisições exatamente simultâneas podem passar |
 
 ## Concorrência no cadastro
 

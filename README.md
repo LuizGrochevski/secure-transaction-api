@@ -55,7 +55,7 @@ mvn spring-boot:run   # API at http://localhost:8080
 - 📲 MFA enrollment flow: `/mfa/setup` returns the TOTP secret + `otpauth://` URI, `/mfa/enable` activates it after a valid code
 - ⚠️ Standardized JSON error responses (`{ status, message, timestamp }`), with no stack traces leaked
 - 🖥️ Plain HTML/CSS/JavaScript front-end served by the API itself: sign-up, login, MFA activation with QR code, balance, transfers and statement
-- 🧪 **57 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
+- 🧪 **59 automated tests** covering auth, validation, the MFA flow, IDOR, error handling, the production profile and the front-end
 - 🗄️ In-memory H2 (dev) / PostgreSQL in production (`prod` profile, all secrets from environment variables)
 - 🐳 Multi-stage Dockerfile running as a non-root user
 
@@ -241,6 +241,7 @@ AccountControllerTest    2 tests  — own account data, no token
 MfaIntegrationTest       4 tests  — MFA setup/enable, 409 without MFA
 AuditPersistenceTest     4 tests  — failure audit persisted, FAILED transfer
 TransferSecurityTest     8 tests  — MFA 202, IDOR, balance, self-transfer, statement
+PendingTransferTest      2 tests  — pending transfer credits nothing, duplicate rejected
 ValidationTest           3 tests  — invalid email, zero/negative amount
 ErrorHandlingTest        7 tests  — standard error format
 StaticFrontendTest      14 tests  — static front-end served, API protected
@@ -248,7 +249,7 @@ ProdProfileConfigTest    2 tests  — prod profile without secrets
 JwtServiceTest           4 tests  — generate, validate, different secret, token type
 MfaServiceTest           3 tests  — secret, verify null, wrong code
 ─────────────────────────────────────
-Total: 57 passed
+Total: 59 passed
 ```
 
 ---
@@ -269,7 +270,7 @@ secure-transaction-api/
 ├── src/main/resources/
 │   ├── static/          # HTML/CSS/JS front-end
 │   └── application-prod.yml
-├── src/test/java/       # 57 security and integration tests
+├── src/test/java/       # 59 security and integration tests
 ├── docs/                # Projeto Integrador II documentation
 ├── Dockerfile
 └── pom.xml

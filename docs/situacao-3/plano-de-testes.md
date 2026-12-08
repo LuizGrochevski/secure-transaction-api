@@ -17,7 +17,7 @@
 
 ## Verificação: testes automatizados
 
-Comando: `./mvnw test`. Execução local em 04/12/2026: 57 testes aprovados.
+Comando: `./mvnw test`. Execução local em 07/12/2026: 59 testes aprovados.
 
 | Categoria | Testes |
 |---|---:|
@@ -31,9 +31,10 @@ Comando: `./mvnw test`. Execução local em 04/12/2026: 57 testes aprovados.
 | Front-end | 14 |
 | Configuração de produção | 2 |
 | Persistência da auditoria | 4 |
-| **Total** | **57** |
+| Extrato e dupla submissão | 2 |
+| **Total** | **59** |
 
-São 47 métodos de teste; o teste parametrizado do front-end roda 11 vezes, o que totaliza 57 testes. Ressalvas sobre alguns deles estão em [limitações dos testes](../situacao-2/testes-automatizados.md#limitações-dos-testes).
+São 49 métodos de teste; o teste parametrizado do front-end roda 11 vezes, o que totaliza 59 testes. Ressalvas sobre alguns deles estão em [limitações dos testes](../situacao-2/testes-automatizados.md#limitações-dos-testes).
 
 ### Autenticação e cadastro (6)
 
@@ -132,11 +133,18 @@ São 47 métodos de teste; o teste parametrizado do front-end roda 11 vezes, o q
 | CT46 | `AuditPersistenceTest.wrongCodeOnConfirmationIsAudited` | Código errado na confirmação: auditado, transferência pendente e saldos iguais | 1 |
 | CT47 | `AuditPersistenceTest.confirmationWithoutBalanceMarksTransferAsFailedAndAudits` | Sem saldo na confirmação: `FAILED`, auditado e saldos de origem e destino iguais | 1 |
 
+### Extrato e dupla submissão (2)
+
+| Caso | Método | Resultado esperado | Execuções |
+|---|---|---|---:|
+| CT48 | `PendingTransferTest.pendingTransferCreditsNothingAndIsHiddenFromRecipientUntilConfirmed` | Pendente não altera saldos nem aparece para o recebedor; após confirmar, aparece | 1 |
+| CT49 | `PendingTransferTest.identicalTransferWithinFiveSecondsIsRejected` | Repetição em menos de 5 segundos retorna 409 | 1 |
+
 ## Validação com usuários
 
 Cinco pessoas usaram a aplicação publicada no Render em 05 e 06/12/2026. Nenhuma relatou falha. Quatro enviaram print, todos com o MFA ativo e uma transferência de R$ 500 ou mais concluída com o segundo fator. Detalhes nas [avaliações](avaliacoes/) e nos [laudos](avaliacoes/Laudos-de-Teste-PIT-II.pdf).
 
-A **verificação** (testes automatizados e revisão interna) encontrou os três defeitos descritos em [correções aplicadas](correcoes-aplicadas.md). A **validação** (5 usuários) não apontou novos defeitos.
+A **verificação** (testes automatizados e revisão interna) encontrou os três defeitos descritos em [correções aplicadas](correcoes-aplicadas.md). A **validação** (5 usuários) não apontou novos defeitos. Um reteste do desenvolvedor em produção encontrou depois o problema de exibição no extrato, já corrigido.
 
 ## Validação: casos manuais
 
