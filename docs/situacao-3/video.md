@@ -1,19 +1,21 @@
 # Vídeo de demonstração
 
-Vídeo: LINK_DO_VIDEO
+Vídeo: https://youtu.be/NhrSL6uHomQ
 
-**Duração:** _máximo de 5 minutos_
-**Data da gravação:**
+**Duração:** 7min19s  
+**Data da gravação:** 07/12/2026  
+**Gravação:** no celular, com narração do autor
 
 ## Roteiro
 
-- [ ] Cadastro
-- [ ] Ativação do MFA
-- [ ] Transferência pequena
-- [ ] Transferência a partir de R$ 500,00 com MFA
-- [ ] Extrato
-- [ ] Tentativa de IDOR barrada
-- [ ] Testes automatizados passando
+- [x] Criação de conta
+- [x] Ativação do MFA
+- [x] Transferência de R$ 100,00, sem MFA
+- [x] Transferência de R$ 600,00, confirmada com o código do autenticador
+- [x] Login na conta do recebedor
+- [x] Extrato mostrando o crédito só depois da confirmação
+- [ ] Tentativa de IDOR barrada (não mostrada no vídeo; coberta por `TransferSecurityTest.confirmMfaWithWrongUserIsForbidden`)
+- [ ] Testes automatizados passando (não mostrados no vídeo; ver [plano de testes](plano-de-testes.md))
 
 ## Testes com usuários
 

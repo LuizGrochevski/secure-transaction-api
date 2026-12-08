@@ -25,7 +25,7 @@ Complementa o **[vehicle-telemetry-api](https://github.com/LuizGrochevski/vehicl
 | [docs/situacao-3](docs/situacao-3) | Validação: [plano de testes](docs/situacao-3/plano-de-testes.md), [formulário dos testadores](docs/situacao-3/formulario-testadores.md), [avaliações](docs/situacao-3/avaliacoes), [correções](docs/situacao-3/correcoes-aplicadas.md), [vídeo](docs/situacao-3/video.md) |
 
 - **Aplicação publicada:** https://secure-transaction-api.onrender.com (plano gratuito: o primeiro acesso pode levar cerca de 1 minuto)
-- Vídeo: LINK_DO_VIDEO
+- Vídeo: https://youtu.be/NhrSL6uHomQ
 - **Laudos de teste dos usuários:** [PDF](docs/situacao-3/avaliacoes/Laudos-de-Teste-PIT-II.pdf)
 
 ---

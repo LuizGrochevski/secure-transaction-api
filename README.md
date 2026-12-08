@@ -29,7 +29,7 @@ Coursework documentation (in Portuguese):
 | [docs/situacao-3](docs/situacao-3) | Validation: [test plan](docs/situacao-3/plano-de-testes.md), [tester form](docs/situacao-3/formulario-testadores.md), [reviews](docs/situacao-3/avaliacoes), [fixes](docs/situacao-3/correcoes-aplicadas.md), [video](docs/situacao-3/video.md) |
 
 - **Live deployment:** https://secure-transaction-api.onrender.com (free tier: the first request may take about a minute)
-- Vídeo: LINK_DO_VIDEO
+- Vídeo: https://youtu.be/NhrSL6uHomQ
 - **User test reports (in Portuguese):** [PDF](docs/situacao-3/avaliacoes/Laudos-de-Teste-PIT-II.pdf)
 
 ---
