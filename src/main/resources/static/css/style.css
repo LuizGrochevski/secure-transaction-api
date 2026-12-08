@@ -57,9 +57,10 @@ a { color: var(--cor-primaria); }
   margin: 1.5rem auto;
   padding: 0 1rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* a tabela não alarga a página */
   gap: 1.25rem;
 }
-.grade-2 { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.grade-2 { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
 
 .cartao {
   background: var(--cor-cartao);
@@ -78,6 +79,8 @@ a { color: var(--cor-primaria); }
 .campo { display: grid; gap: 0.3rem; margin-bottom: 1rem; }
 label { font-weight: 600; font-size: 0.9rem; }
 input {
+  width: 100%;
+  min-width: 0;
   font: inherit;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--cor-borda);
@@ -152,4 +155,27 @@ dialog::backdrop { background: rgba(16, 24, 40, 0.55); }
 @media (max-width: 560px) {
   .topo { padding: 0.75rem 1rem; }
   .topo-usuario span { display: none; }
+  .conteudo { margin: 1rem auto; padding: 0 0.75rem; }
+  .centro { padding: 1rem 0.75rem; }
+  .cartao { padding: 1.1rem; }
+
+  /* extrato: cada transferência vira um bloco, sem rolagem lateral */
+  table, tbody { display: block; }
+  thead { display: none; }
+  tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--cor-borda);
+  }
+  tbody td { border: 0; padding: 0; overflow-wrap: anywhere; }
+  tbody td:nth-child(1) { grid-area: 1 / 1; color: var(--cor-suave); font-size: 0.85rem; }
+  tbody td:nth-child(2) { grid-area: 2 / 1; font-weight: 600; }
+  tbody td:nth-child(3) { grid-area: 3 / 1 / auto / -1; font-size: 0.85rem; }
+  tbody td:nth-child(3)::before { content: "Chave: "; color: var(--cor-suave); }
+  tbody td:nth-child(4) { grid-area: 2 / 2; text-align: right; font-size: 0.85rem; }
+  tbody td:nth-child(5) { grid-area: 1 / 2; }
+  tbody td.vazio { grid-area: auto; grid-column: 1 / -1; }
+  tbody td.vazio::before { content: none; }
 }
