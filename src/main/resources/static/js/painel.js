@@ -17,7 +17,7 @@
 
   var SITUACAO = {
     COMPLETED: 'Concluída',
-    PENDING_MFA: 'Aguardando MFA',
+    PENDING_MFA: 'Aguardando confirmação',
     FAILED: 'Falhou',
     CANCELLED: 'Cancelada'
   };
@@ -85,8 +85,11 @@
         tr.appendChild(celula(enviada ? 'Enviada' : 'Recebida'));
         tr.appendChild(celula(t.counterpartPixKey));
         tr.appendChild(celula(SITUACAO[t.status] || t.status));
-        tr.appendChild(celula((enviada ? '− ' : '+ ') + Ui.brl.format(t.amount),
-          'valor ' + (enviada ? 'saida' : 'entrada')));
+        // Sinal e cor só quando o dinheiro de fato saiu ou entrou
+        var concluida = t.status === 'COMPLETED';
+        var sinal = concluida ? (enviada ? '− ' : '+ ') : '';
+        var classe = concluida ? (enviada ? ' saida' : ' entrada') : '';
+        tr.appendChild(celula(sinal + Ui.brl.format(t.amount), 'valor' + classe));
         corpo.appendChild(tr);
       });
     });
@@ -130,7 +133,7 @@
       })
       .catch(function (err) {
         var texto = err.message;
-        if (err.status === 409) texto += '. Use o link "Ativar agora" no cartão da sua conta.';
+        if (err.status === 409 && texto.indexOf('Ative o MFA') === 0) texto += '. Use o link "Ativar agora" no cartão da sua conta.';
         Ui.showMessage(msgTransf, texto);
       })
       .then(function () { Ui.setLoading(btnTransf, false); });

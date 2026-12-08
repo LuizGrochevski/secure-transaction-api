@@ -16,12 +16,16 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
 public class TransferService {
+
+    private static final Duration DUPLICATE_WINDOW = Duration.ofSeconds(5);
 
     private final AccountRepository accountRepo;
     private final TransferRepository transferRepo;
@@ -52,6 +56,13 @@ public class TransferService {
         if (needsMfa && !from.getUser().isMfaEnabled()) {
             auditService.log(userId, "TRANSFER_BLOCKED_NO_MFA", "transfer", null, ip);
             throw new MfaRequiredException();
+        }
+
+        // Dupla submissão: mesma origem, destino e valor em poucos segundos
+        if (transferRepo.existsByFromAccountAndToAccountAndAmountAndCreatedAtAfter(
+                from, to, req.amount(), Instant.now().minus(DUPLICATE_WINDOW))) {
+            throw new ConflictException(
+                    "Transferência idêntica enviada há instantes. Confira o extrato antes de repetir");
         }
 
         if (needsMfa) {
@@ -135,6 +146,9 @@ public class TransferService {
     @Transactional(readOnly = true)
     public List<TransferView> listMyTransfers(Long userId) {
         return transferRepo.findByUserId(userId).stream() // ownership enforced in query
+                // Quem recebe só vê o que foi de fato creditado
+                .filter(t -> t.getStatus() == Transfer.TransferStatus.COMPLETED
+                        || t.getFromAccount().getUser().getId().equals(userId))
                 .map(t -> toView(t, userId))
                 .toList();
     }
