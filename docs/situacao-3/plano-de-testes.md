@@ -5,9 +5,9 @@
 | | Verificação | Validação |
 |---|---|---|
 | Pergunta | O produto está sendo construído corretamente? | O produto certo está sendo construído? |
-| Como | Testes automatizados, análise estática e integração contínua | Uso do sistema publicado por 5 pessoas e casos manuais |
-| Quem | Desenvolvedor e GitHub Actions | Testadores convidados |
-| Registro | Relatórios do Surefire | [Formulário](formulario-testadores.md), [avaliações](avaliacoes/) e [correções](correcoes-aplicadas.md) |
+| Como | Testes automatizados, revisão interna, análise estática e integração contínua | Uso do sistema publicado |
+| Quem | Desenvolvedor e GitHub Actions | 5 usuários convidados |
+| Registro | Relatórios do Surefire e [correções](correcoes-aplicadas.md) | [Formulário](formulario-testadores.md) e [avaliações](avaliacoes/) |
 
 ## Critérios
 
@@ -132,9 +132,15 @@ São 47 métodos de teste; o teste parametrizado do front-end roda 11 vezes, o q
 | CT46 | `AuditPersistenceTest.wrongCodeOnConfirmationIsAudited` | Código errado na confirmação: auditado, transferência pendente e saldos iguais | 1 |
 | CT47 | `AuditPersistenceTest.confirmationWithoutBalanceMarksTransferAsFailedAndAudits` | Sem saldo na confirmação: `FAILED`, auditado e saldos de origem e destino iguais | 1 |
 
+## Validação com usuários
+
+Cinco pessoas usaram a aplicação publicada no Render em 05 e 06/12/2026. Nenhuma relatou falha. Quatro enviaram print, todos com o MFA ativo e uma transferência de R$ 500 ou mais concluída com o segundo fator. Detalhes nas [avaliações](avaliacoes/) e nos [laudos](avaliacoes/Laudos-de-Teste-PIT-II.pdf).
+
+A **verificação** (testes automatizados e revisão interna) encontrou os três defeitos descritos em [correções aplicadas](correcoes-aplicadas.md). A **validação** (5 usuários) não apontou novos defeitos.
+
 ## Validação: casos manuais
 
-Os resultados são registrados por cada testador no formulário.
+Roteiro sugerido aos testadores. O formulário registra o que cada um testou, sem resultado por caso.
 
 | Caso | Ação | Resultado esperado |
 |---|---|---|
