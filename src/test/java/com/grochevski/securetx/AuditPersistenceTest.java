@@ -1,7 +1,7 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.domain.Transfer;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import com.grochevski.securetx.dto.MfaDtos.MfaEnableRequest;
@@ -15,7 +15,7 @@ import dev.samstevens.totp.code.DefaultCodeGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -78,7 +78,7 @@ class AuditPersistenceTest {
 
     @Test
     void wrongCodeOnEnableIsAudited() throws Exception {
-        String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
+        String secret = json(postJson("/mfa/setup", null)).get("secret").asString();
 
         postJson("/mfa/enable", new MfaEnableRequest(wrongCode(secret)))
                 .andExpect(status().isBadRequest());
@@ -90,12 +90,12 @@ class AuditPersistenceTest {
 
     @Test
     void wrongCodeOnConfirmationIsAudited() throws Exception {
-        String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
+        String secret = json(postJson("/mfa/setup", null)).get("secret").asString();
         postJson("/mfa/enable", new MfaEnableRequest(totp(secret))).andExpect(status().isOk());
         JsonNode pending = json(postJson("/transfers",
                 new TransferRequest(pixKeyDestino, new BigDecimal("600.00")))
                 .andExpect(status().isAccepted()));
-        String challengeId = pending.get("challengeId").asText();
+        String challengeId = pending.get("challengeId").asString();
 
         postJson("/transfers/confirm-mfa", new ConfirmMfaRequest(challengeId, wrongCode(secret)))
                 .andExpect(status().isBadRequest());
@@ -108,7 +108,7 @@ class AuditPersistenceTest {
 
     @Test
     void confirmationWithoutBalanceMarksTransferAsFailedAndAudits() throws Exception {
-        String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
+        String secret = json(postJson("/mfa/setup", null)).get("secret").asString();
         postJson("/mfa/enable", new MfaEnableRequest(totp(secret))).andExpect(status().isOk());
         JsonNode pending = json(postJson("/transfers",
                 new TransferRequest(pixKeyDestino, new BigDecimal("600.00")))
@@ -118,7 +118,7 @@ class AuditPersistenceTest {
                 .andExpect(status().isOk());
         assertBalances("550.00", "1450.00");
         ConfirmMfaRequest confirm =
-                new ConfirmMfaRequest(pending.get("challengeId").asText(), totp(secret));
+                new ConfirmMfaRequest(pending.get("challengeId").asString(), totp(secret));
 
         postJson("/transfers/confirm-mfa", confirm)
                 .andExpect(status().isBadRequest())
@@ -151,7 +151,7 @@ class AuditPersistenceTest {
                         .content(mapper.writeValueAsString(new RegisterRequest(mail, "SenhaForte123!"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        return mapper.readTree(body).get("accessToken").asText();
+        return mapper.readTree(body).get("accessToken").asString();
     }
 
     private ResultActions postJson(String url, Object body) throws Exception {

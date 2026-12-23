@@ -1,12 +1,12 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.dto.AuthDtos.LoginRequest;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import com.grochevski.securetx.dto.TransferDtos.TransferRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -92,7 +92,7 @@ class ErrorHandlingTest {
     private String login(String email) throws Exception {
         String body = postJson("/auth/login", new LoginRequest(email, "SenhaForte123!"), null)
                 .andReturn().getResponse().getContentAsString();
-        return mapper.readTree(body).get("accessToken").asText();
+        return mapper.readTree(body).get("accessToken").asString();
     }
 
     private ResultActions postJson(String url, Object body, String token) throws Exception {

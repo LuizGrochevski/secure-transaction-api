@@ -1,7 +1,7 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import com.grochevski.securetx.dto.MfaDtos.MfaEnableRequest;
 import com.grochevski.securetx.dto.TransferDtos.ConfirmMfaRequest;
@@ -13,7 +13,7 @@ import dev.samstevens.totp.code.DefaultCodeGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -61,7 +61,7 @@ class MfaIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.secret").isNotEmpty())
                 .andExpect(jsonPath("$.otpauthUri").value(org.hamcrest.Matchers.startsWith("otpauth://totp/"))));
-        String secret = setup.get("secret").asText();
+        String secret = setup.get("secret").asString();
         assertFalse(userRepo.findByEmail(email).orElseThrow().isMfaEnabled());
 
         postJson("/mfa/enable", new MfaEnableRequest(totp(secret)))
@@ -71,7 +71,7 @@ class MfaIntegrationTest {
 
         // Fluxo completo: transferência alta -> 202 -> confirmação com TOTP -> COMPLETED
         String challengeId = json(postJson("/transfers", new TransferRequest(pixKeyDestino, new BigDecimal("600.00")))
-                .andExpect(status().isAccepted())).get("challengeId").asText();
+                .andExpect(status().isAccepted())).get("challengeId").asString();
         postJson("/transfers/confirm-mfa", new ConfirmMfaRequest(challengeId, totp(secret)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
@@ -79,7 +79,7 @@ class MfaIntegrationTest {
 
     @Test
     void enableWithWrongCodeReturns400AndIsAudited() throws Exception {
-        String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
+        String secret = json(postJson("/mfa/setup", null)).get("secret").asString();
         String wrong = totp(secret).equals("000000") ? "111111" : "000000";
 
         postJson("/mfa/enable", new MfaEnableRequest(wrong))
@@ -99,7 +99,7 @@ class MfaIntegrationTest {
 
     @Test
     void setupWhenMfaAlreadyEnabledReturns409() throws Exception {
-        String secret = json(postJson("/mfa/setup", null)).get("secret").asText();
+        String secret = json(postJson("/mfa/setup", null)).get("secret").asString();
         postJson("/mfa/enable", new MfaEnableRequest(totp(secret))).andExpect(status().isOk());
 
         postJson("/mfa/setup", null).andExpect(status().isConflict());
@@ -111,7 +111,7 @@ class MfaIntegrationTest {
                         .content(mapper.writeValueAsString(new RegisterRequest(mail, "SenhaForte123!"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        return mapper.readTree(body).get("accessToken").asText();
+        return mapper.readTree(body).get("accessToken").asString();
     }
 
     private ResultActions postJson(String url, Object body) throws Exception {

@@ -7,7 +7,7 @@ public class AuthDtos {
     public record RegisterRequest(
             @NotBlank(message = "é obrigatório") @Email(message = "deve ser um e-mail válido") String email,
             @NotBlank(message = "é obrigatória")
-            @Size(min = 12, max = 128, message = "deve ter entre 12 e 128 caracteres") String password
+            @Size(min = 12, max = 72, message = "deve ter entre 12 e 72 caracteres") String password
     ) {}
 
     public record LoginRequest(

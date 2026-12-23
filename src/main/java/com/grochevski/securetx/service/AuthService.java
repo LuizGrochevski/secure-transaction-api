@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 @Service
@@ -20,6 +21,9 @@ import java.util.UUID;
 public class AuthService {
 
     private static final String INVALID_CREDENTIALS = "E-mail ou senha inválidos";
+
+    /** O BCrypt só considera os primeiros 72 bytes (CVE-2025-22228). */
+    private static final int BCRYPT_MAX_BYTES = 72;
 
     private final UserRepository userRepo;
     private final AccountRepository accountRepo;
@@ -29,6 +33,10 @@ public class AuthService {
 
     @Transactional
     public TokenResponse register(RegisterRequest req, String ip) {
+        // @Size conta caracteres; letras acentuadas e emojis ocupam mais de 1 byte
+        if (req.password().getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
+            throw new IllegalArgumentException("password: deve ter no máximo 72 bytes");
+        }
         if (userRepo.existsByEmail(req.email())) {
             throw new ConflictException("E-mail já cadastrado");
         }

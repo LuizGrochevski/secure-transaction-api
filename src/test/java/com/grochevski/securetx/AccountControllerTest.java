@@ -1,10 +1,10 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -33,7 +33,7 @@ class AccountControllerTest {
                         .content(mapper.writeValueAsString(new RegisterRequest(email, "SenhaForte123!"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        String token = mapper.readTree(body).get("accessToken").asText();
+        String token = mapper.readTree(body).get("accessToken").asString();
 
         mvc.perform(get("/accounts/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
