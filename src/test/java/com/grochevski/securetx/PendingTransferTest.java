@@ -1,6 +1,6 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.domain.User;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import com.grochevski.securetx.dto.TransferDtos.ConfirmMfaRequest;
@@ -13,7 +13,7 @@ import dev.samstevens.totp.code.DefaultCodeGenerator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -74,7 +74,7 @@ class PendingTransferTest {
 
         String code = new DefaultCodeGenerator()
                 .generate(secret, Math.floorDiv(Instant.now().getEpochSecond(), 30));
-        String challengeId = mapper.readTree(body).get("challengeId").asText();
+        String challengeId = mapper.readTree(body).get("challengeId").asString();
         postJson("/transfers/confirm-mfa", senderToken, new ConfirmMfaRequest(challengeId, code))
                 .andExpect(status().isOk());
 
@@ -114,7 +114,7 @@ class PendingTransferTest {
                         .content(mapper.writeValueAsString(new RegisterRequest(email, "SenhaForte123!"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        return mapper.readTree(body).get("accessToken").asText();
+        return mapper.readTree(body).get("accessToken").asString();
     }
 
     private void assertBalances(String sender, String recipient) {

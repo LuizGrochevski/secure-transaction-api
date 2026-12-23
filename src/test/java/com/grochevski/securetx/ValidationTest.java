@@ -1,11 +1,11 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.dto.AuthDtos.RegisterRequest;
 import com.grochevski.securetx.dto.TransferDtos.TransferRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -51,7 +51,7 @@ class ValidationTest {
                         .content(mapper.writeValueAsString(register)))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        String token = mapper.readTree(body).get("accessToken").asText();
+        String token = mapper.readTree(body).get("accessToken").asString();
 
         var req = new TransferRequest("abc123", new BigDecimal(amount));
         mvc.perform(post("/transfers")

@@ -1,7 +1,7 @@
 package com.grochevski.securetx;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.grochevski.securetx.domain.Account;
 import com.grochevski.securetx.domain.User;
 import com.grochevski.securetx.dto.AuthDtos.*;
@@ -12,7 +12,7 @@ import com.grochevski.securetx.service.MfaService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -71,7 +71,7 @@ class TransferSecurityTest {
                 .andReturn();
         JsonNode body = mapper.readTree(res.getResponse().getContentAsString());
         assertNotNull(body.get("accessToken"), "accessToken missing for " + email);
-        return body.get("accessToken").asText();
+        return body.get("accessToken").asString();
     }
 
     @Test
@@ -171,7 +171,7 @@ class TransferSecurityTest {
                 .andReturn();
 
         String challengeId = mapper.readTree(res.getResponse().getContentAsString())
-                .get("challengeId").asText();
+                .get("challengeId").asString();
 
         var confirm = new ConfirmMfaRequest(challengeId, "123456");
         mvc.perform(post("/transfers/confirm-mfa")

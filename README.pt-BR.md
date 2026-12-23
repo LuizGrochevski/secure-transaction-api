@@ -3,12 +3,12 @@
 [English](README.md) | **Português (BR)**
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 ![Security](https://img.shields.io/badge/AppSec-by%20design-red?style=for-the-badge)
 [![CI](https://github.com/LuizGrochevski/secure-transaction-api/actions/workflows/ci.yml/badge.svg)](https://github.com/LuizGrochevski/secure-transaction-api/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
 
-API REST de transferências no estilo PIX, construída com **Spring Boot 3** e **Java 21**, com **segurança aplicada por design** — não é uma ferramenta de AppSec externa, é uma API que *é* segura.
+API REST de transferências no estilo PIX, construída com **Spring Boot 4** e **Java 21**, com **segurança aplicada por design** — não é uma ferramenta de AppSec externa, é uma API que *é* segura.
 
 Nasceu da experiência real com integração de APIs de pagamento e PIX (TxFuel). O objetivo é demonstrar MFA challenge-before-execute, proteção contra IDOR, audit log append-only e tokens JWT de acesso de curta duração, tudo dentro de um domínio de backend que eu já domino.
 
@@ -51,7 +51,7 @@ mvn spring-boot:run   # API em http://localhost:8080
 - 📲 Fluxo de cadastro do MFA: `/mfa/setup` devolve o secret TOTP + URI `otpauth://`, `/mfa/enable` ativa após um código válido
 - ⚠️ Respostas de erro padronizadas em JSON (`{ status, message, timestamp }`), sem vazar stack trace
 - 🖥️ Front-end em HTML/CSS/JavaScript puro servido pela própria API: cadastro, login, ativação do MFA com QR code, saldo, transferências e extrato
-- 🧪 **59 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
+- 🧪 **62 testes automatizados** cobrindo auth, validação, fluxo de MFA, IDOR, tratamento de erros, perfil de produção e front-end
 - 🗄️ H2 em memória (dev) / PostgreSQL em produção (perfil `prod`, todos os segredos via variáveis de ambiente)
 - 🐳 Dockerfile multi-stage rodando com usuário sem privilégios
 
@@ -85,7 +85,7 @@ Nenhuma transferência grande completa sem a segunda fator.
 
 | Camada | Tecnologia |
 |---|---|
-| Framework | Spring Boot 3.3 |
+| Framework | Spring Boot 4.1 |
 | Segurança | Spring Security + JJWT + TOTP (samstevens) |
 | Persistência | Spring Data JPA + H2 / PostgreSQL |
 | Validação | Bean Validation |
@@ -232,7 +232,7 @@ mvn test
 ```
 
 ```
-AuthIntegrationTest      6 testes  — register, login, validação de senha, refresh token recusado
+AuthIntegrationTest      9 testes  — register, login, validação de senha, refresh token recusado
 AccountControllerTest    2 testes  — dados da própria conta, sem token
 MfaIntegrationTest       4 testes  — setup/enable do MFA, 409 sem MFA
 AuditPersistenceTest     4 testes  — auditoria de falhas gravada, transferência FAILED
@@ -245,7 +245,7 @@ ProdProfileConfigTest    2 testes  — perfil de produção sem segredos
 JwtServiceTest           4 testes  — generate, validate, secret diferente, tipo do token
 MfaServiceTest           3 testes  — secret, verify null, código errado
 ─────────────────────────────────────
-Total: 59 passed
+Total: 62 passed
 ```
 
 ---
@@ -266,7 +266,7 @@ secure-transaction-api/
 ├── src/main/resources/
 │   ├── static/          # Front-end HTML/CSS/JS
 │   └── application-prod.yml
-├── src/test/java/       # 59 testes de segurança e integração
+├── src/test/java/       # 62 testes de segurança e integração
 ├── docs/                # documentação do Projeto Integrador II
 ├── Dockerfile
 └── pom.xml
