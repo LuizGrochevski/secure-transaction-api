@@ -1,6 +1,6 @@
 # Migração: Spring Boot 3.3.2 → 4.1.4
 
-> Status: código migrado; aguardando a execução do CI (62 testes esperados: 59 + 3 novos).
+> Status: código migrado; CI verde em 23/12/2026 com 62 testes (59 + 3 novos).
 
 ## Por quê
 
